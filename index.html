@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F5F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ERAS">
+<title>ERAS · Percorso protesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#F2F5F5; --surface:#FFFFFF; --ink:#10282B; --ink2:#566A6C; --ink3:#8A9B9C; --sep:rgba(16,40,43,.09);
+ --p:#0B4F55; --p-soft:#E3EFEF; --a:#00A19C; --a-soft:#DDF3F1; --d:#3D5A98; --d-soft:#E6EBF5;
+ --alert:#B8457A; --alert-soft:#F8E9F0; --ok:#2F7D5B;
+ --r-sm:10px; --r:14px; --r-lg:20px;
+ --ease:cubic-bezier(.2,.75,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
+ --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","tnum"}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+button{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2.5px solid var(--a);outline-offset:2px;border-radius:8px}
+
+/* ---------- shell ---------- */
+.app{min-height:100vh}
+.side{display:none}
+.main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(96px + var(--safe-b))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + var(--safe-b));background:rgba(248,250,250,.82);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--sep)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font:600 10.5px Inter;color:var(--ink3);transition:color .2s}
+.tabbar a svg{font-size:23px;stroke-width:1.9;transition:transform .3s var(--spring)}
+.tabbar a.on{color:var(--p)}
+.tabbar a.on svg{transform:translateY(-1px) scale(1.06)}
+.tabbar a.dis{opacity:.45;pointer-events:none}
+
+/* ---------- typography ---------- */
+.eyebrow{font:600 12px Inter;color:var(--ink2);margin:0 0 2px;display:flex;align-items:center;gap:6px}
+h1{font:750 27px/1.1 Inter;letter-spacing:-.025em;margin:0}
+.lead{color:var(--ink2);margin:8px 0 0;font-size:14px;max-width:52ch}
+.sh{font:600 12px Inter;color:var(--ink2);margin:26px 4px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sh small{font-weight:500;color:var(--ink3)}
+
+/* ---------- grouped list (iOS inset) ---------- */
+.group{background:var(--surface);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 0 rgba(16,40,43,.03)}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;position:relative;min-height:44px;transition:background .15s}
+.row+.row:before{content:"";position:absolute;top:0;right:0;left:54px;height:1px;background:var(--sep)}
+.row.noicon+.row.noicon:before{left:14px}
+a.row:active,button.row:active{background:#F4F7F7}
+button.row{width:100%;border:0;background:none;text-align:left;cursor:pointer}
+.ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;color:#fff;background:var(--p)}
+.ico.a{background:var(--a)}.ico.d{background:var(--d)}.ico.al{background:var(--alert)}.ico.l{background:var(--p-soft);color:var(--p)}
+.row .t{min-width:0}
+.row .t b{display:block;font:600 14px/1.3 Inter}
+.row .t span{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px;line-height:1.35}
+.row .chev{color:#C3CECE;font-size:18px}
+.row .val{font:650 13.5px Inter;color:var(--p);text-align:right;white-space:nowrap}
+.row .val small{display:block;font:500 12px Inter;color:var(--ink3)}
+
+/* ---------- home ---------- */
+.today{margin-top:20px;background:var(--surface);border-radius:var(--r-lg);padding:16px 16px 14px}
+.today h3{margin:0 0 2px;font:650 17px Inter}
+.today p{margin:0 0 12px;color:var(--ink2);font-size:14px}
+.pods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pods a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 9px;border-radius:12px;background:var(--bg);font:700 17px Inter;color:var(--p);transition:transform .2s var(--spring),background .2s}
+.pods a small{font:600 10.5px Inter;color:var(--ink3);letter-spacing:.02em}
+.pods a:active{transform:scale(.95)}
+.pods a.dw{color:var(--d)}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kp div{background:var(--surface);border-radius:var(--r);padding:12px 14px}
+.kp b{display:block;font:750 24px/1.1 Inter;letter-spacing:-.02em;color:var(--p)}
+.kp span{font-size:12.5px;color:var(--ink2)}
+.stage .ico{position:relative}
+.dot-line{display:none}
+
+/* ---------- phase page ---------- */
+.back{display:inline-flex;align-items:center;gap:3px;color:var(--p);font:600 13px Inter;margin:0 0 14px;padding:6px 12px 6px 7px;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(16,40,43,.06),0 3px 10px rgba(16,40,43,.05);transition:transform .15s}
+.back:active{transform:scale(.96)}
+.back svg{font-size:16px;stroke-width:2.4}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:2px 16px 4px;scroll-snap-type:x proximity}
+.strip::-webkit-scrollbar{display:none}
+.strip a{flex:none;scroll-snap-align:center;padding:7px 12px;border-radius:999px;background:var(--surface);font:600 13.5px Inter;color:var(--ink2);transition:background .25s,color .25s}
+.strip a.on{background:var(--p);color:#fff}
+.strip a.dw.on{background:var(--d)}
+.strip a.past{color:var(--p)}
+.hero{margin-top:16px;border-radius:var(--r-lg);padding:18px 18px 16px;background:linear-gradient(160deg,#0E5A61 0%,#0B4F55 55%,#093F44 100%);color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(127,214,210,.28),transparent 65%)}
+.hero .ph{font:600 12.5px Inter;color:#9FDCD9}
+.hero h2{font:750 26px/1.15 Inter;letter-spacing:-.02em;margin:2px 0 10px}
+.hero .goal{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.35}
+.hero .goal svg{font-size:19px;color:#7FD6D2;margin-top:1px}
+.hero .goal b{display:block;font:600 12px Inter;color:#9FDCD9}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.num{background:var(--surface);border-radius:var(--r);padding:12px 12px 11px;position:relative}
+.num small{display:block;font:600 12px Inter;color:var(--ink2)}
+.num b{display:block;font:750 22px/1.15 Inter;letter-spacing:-.02em;margin:3px 0 1px;color:var(--ink)}
+.num b em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink2);margin-left:2px}
+.num span{font-size:12px;color:var(--ink3)}
+.num .tm{display:flex;gap:2px;flex-wrap:nowrap;margin-top:6px}
+.num .tm i{font:700 10.5px Inter;font-style:normal;color:var(--p);background:var(--p-soft);border-radius:5px;padding:1px 4px}
+.chk .row{grid-template-columns:auto 1fr}
+.cb{width:24px;height:24px;border-radius:50%;border:2px solid #C3D2D2;display:grid;place-items:center;color:#fff;font-size:14px;transition:background .25s,border-color .25s,transform .35s var(--spring)}
+.cb svg{opacity:0;transform:scale(.3);transition:opacity .15s,transform .35s var(--spring);stroke-width:3}
+.row.done .cb{background:var(--a);border-color:var(--a);transform:scale(1.05)}
+.row.done .cb svg{opacity:1;transform:none}
+.row.done .t b{color:var(--ink3)}
+.prog{display:flex;align-items:center;gap:8px;font:600 12.5px Inter;color:var(--ink3)}
+.prog i{display:block;width:56px;height:5px;border-radius:3px;background:#DCE5E5;overflow:hidden;position:relative}
+.prog i:after{content:"";position:absolute;inset:0;width:var(--w,0%);background:var(--a);border-radius:3px;transition:width .45s var(--ease)}
+.alert .row .ico{background:var(--alert-soft);color:var(--alert)}
+.alert .row .t b{font-weight:600}
+.next{margin-top:12px;display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:var(--r);padding:14px 16px}
+.next .t{flex:1}.next .t small{display:block;font:600 11.5px Inter;color:var(--ink2)}.next .t b{font:650 14.5px Inter}
+.next .go{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:18px}
+/* roles */
+.roles{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.roles::-webkit-scrollbar{display:none}
+.roles button{flex:none;display:flex;align-items:center;gap:7px;border:0;background:var(--surface);border-radius:999px;padding:6px 12px 6px 7px;font:600 12.5px Inter;color:var(--ink2);cursor:pointer;transition:background .25s,color .25s,transform .2s var(--spring)}
+.roles button:active{transform:scale(.96)}
+.roles button .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 10px Inter;color:#fff;background:var(--rc)}
+.roles button.on{background:var(--rc);color:#fff}
+.roles button.on .av{background:rgba(255,255,255,.22)}
+.rdet{margin-top:10px}
+.rdet .group+.sh{margin-top:18px}
+.pill{display:inline-block;font:700 11px Inter;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.empty{color:var(--ink3);font-size:14px;padding:14px}
+
+/* ---------- calculator (MDCalc-like) ---------- */
+.q{background:var(--surface);border-radius:var(--r);padding:14px 14px 12px;margin-top:10px}
+.q h4{margin:0 0 10px;font:650 15.5px Inter;display:flex;justify-content:space-between;gap:10px}
+.q h4 small{font:500 12.5px Inter;color:var(--ink3);white-space:nowrap}
+.opts{display:grid;gap:6px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;border:1.5px solid var(--sep);background:#FAFCFC;border-radius:11px;padding:11px 12px;font:500 15px Inter;cursor:pointer;text-align:left;transition:border-color .2s,background .2s,color .2s,transform .2s var(--spring)}
+.opt:active{transform:scale(.985)}
+.opt i{font-style:normal;font:700 13px Inter;color:var(--ink3);min-width:28px;text-align:right}
+.opt.on{border-color:var(--p);background:var(--p-soft);color:var(--p)}
+.opt.on i{color:var(--p)}
+.res{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:35;padding:0 12px}
+.res .in{max-width:616px;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--ink);color:#fff;border-radius:18px;padding:12px 14px 12px 16px;box-shadow:0 14px 34px -14px rgba(9,40,44,.55);transition:background .35s}
+.res .sc{font:800 30px/1 Inter;letter-spacing:-.03em;min-width:54px}
+.res .sc small{font-size:14px;font-weight:600;opacity:.6}
+.res .rtx b{display:block;font:650 15.5px Inter}
+.res .rtx span{font-size:12.5px;opacity:.75}
+.res .rs{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:7px 10px;font:600 12.5px Inter;cursor:pointer}
+.res.s-ok .in{background:var(--p)}.res.s-mid .in{background:var(--d)}.res.s-bad .in{background:var(--alert)}
+.res .in.pop{animation:pop .4s var(--ease)}
+.interp{margin-top:18px}
+.interp .row .val{font-size:14px}
+.interp .row.hit{background:var(--p-soft)}
+.note{font-size:12.5px;color:var(--ink3);margin:14px 4px 0;line-height:1.45}
+
+
+/* ---------- stage header (A) ---------- */
+.sthead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sttitle{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:block}
+.sttitle .eyebrow{margin:0 0 2px}
+.sttitle h1{display:inline-flex;align-items:center;gap:6px}
+.sttitle h1 svg{font-size:20px;color:var(--ink3);stroke-width:2.4;transition:transform .25s}
+.arrows{display:flex;gap:8px;padding-bottom:4px}
+.arrows a{width:44px;height:44px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--p);font-size:20px;box-shadow:0 1px 0 rgba(16,40,43,.04);transition:transform .2s var(--spring),opacity .2s}
+.arrows a:active{transform:scale(.92)}
+.arrows a.off{opacity:.3;pointer-events:none}
+.segbar{position:relative;z-index:1;display:flex;height:44px;margin:-2px 0 -14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.segbar a{flex:1 1 0;min-width:0;display:flex;align-items:center;height:44px;padding:0 2px;-webkit-tap-highlight-color:transparent;transition:flex-grow .22s var(--ease)}
+.segbar i{flex:1;height:5px;border-radius:4px;background:#D5E0E0;transition:height .22s var(--ease),background .3s}
+.segbar.mag a,.segbar.mag i{transition-duration:.09s}
+.segbar .pre.past,.segbar .pre.on{background:var(--a)}
+.segbar .rec.past,.segbar .rec.on{background:var(--p)}
+.segbar .dis.past,.segbar .dis.on{background:var(--d)}
+.segbar .past{opacity:.45}
+.segbar .on{height:8px}
+.segbar a.hot i{opacity:1}
+.seglbl{position:absolute;bottom:calc(100% - 4px);left:0;transform:translate(-50%,4px);background:var(--ink);color:#fff;font:600 12.5px Inter;padding:5px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--ease)}
+.segbar.mag .seglbl{opacity:1;transform:translate(-50%,0)}
+.seglab{position:relative;z-index:0;pointer-events:none;display:flex;justify-content:space-between;font:600 11.5px Inter;color:var(--ink3)}
+.seglab b{color:var(--ink2);font-weight:600}
+.passa{margin-top:16px;display:block;background:rgba(11,79,85,.06);color:var(--ink);border-radius:2px;padding:8px 12px 8px 14px;box-shadow:inset 4px 0 0 var(--p)}
+.passa svg{font-size:18px;color:var(--p);margin-top:1px}
+.passa.pre{background:rgba(0,161,156,.07);box-shadow:inset 5px 0 0 var(--a)}.passa.pre svg{color:#00807C}
+.passa.dis{background:rgba(61,90,152,.07);box-shadow:inset 5px 0 0 var(--d)}.passa.dis svg{color:var(--d)}
+.passa small{display:inline;font:600 11.5px Inter;color:var(--ink2);margin-right:6px}
+.passa small:after{content:' →'}
+.passa b{font:600 13px/1.4 Inter}
+.placeholder{margin-top:16px;background:var(--surface);border-radius:var(--r);padding:28px 18px;text-align:center;color:var(--ink3)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:80;visibility:hidden}
+.sheet .bg{position:absolute;inset:0;background:rgba(9,40,44,.35);opacity:0;transition:opacity .3s}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:85vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 16px calc(20px + var(--safe-b));transform:translateY(100%);transition:transform .42s var(--ease)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#C9D4D4;margin:4px auto 10px}
+.sheet h3{font:700 18px Inter;margin:4px 4px 2px}
+.sheet.on{visibility:visible}.sheet.on .bg{opacity:1}.sheet.on .pn{transform:none}
+.sheet .row.cur{background:var(--p-soft)}
+.sheet .row.cur .t b{color:var(--p)}
+@media(min-width:1000px){
+ .sheet{display:flex;align-items:center;justify-content:center}
+ .sheet .pn{position:relative;width:420px;border-radius:20px;transform:translateY(12px) scale(.98);opacity:0;transition:transform .3s var(--ease),opacity .25s}
+ .sheet.on .pn{opacity:1;transform:none}
+ .sheet .grab{display:none}
+}
+.gsub{font:600 12px Inter;color:var(--ink3);margin:14px 4px 6px;text-transform:none}
+.gsub:first-child{margin-top:0}
+.tm i.w{width:auto;padding:0 7px}
+/* ---------- sezioni tappa ---------- */
+.sec{margin-top:30px;padding-top:22px;border-top:1px solid #DCE5E5}
+.sech{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+.sech .si{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:var(--p-soft);color:var(--p)}
+.sech.al .si{background:var(--alert-soft);color:var(--alert)}
+.sech h2{font:700 16px Inter;letter-spacing:-.01em;margin:0;flex:1}
+.sech small{font:500 11.5px Inter;color:var(--ink3)}
+.glist .row{grid-template-columns:8px 1fr;min-height:0}
+.glist .row .dot{width:6px;height:6px;border-radius:50%;background:var(--a);align-self:start;margin-top:7px}
+.glist .row+.row:before{left:36px}
+.glist .row.gi{grid-template-columns:22px 1fr}
+.gic{color:var(--p);font-size:18px;align-self:start;margin-top:1px;display:grid}
+.glist .row.gi+.row:before,.glist .row+.row.gi:before{left:50px}
+.gsub{font:600 11.5px Inter;color:var(--ink3);margin:14px 4px 6px}
+.rsub{font:600 11.5px Inter;color:var(--ink3);margin:16px 4px 6px}
+.tx{background:var(--surface);border-radius:var(--r);padding:6px 0 4px;overflow:hidden}
+.tx .tr{column-gap:0;display:grid;grid-template-columns:minmax(140px,1.9fr) repeat(10,minmax(17px,1fr));align-items:center;padding:8px 12px;position:relative}
+.tx .tr+.tr:before{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:var(--sep)}
+.tx .hd{padding-top:4px;padding-bottom:6px}
+.tx .hd span{font:650 10.5px Inter;color:var(--ink3);text-align:center}
+.tx .hd span.nx{color:#fff;background:var(--p);border-radius:6px;padding:1px 0;margin:0 3px}
+.tx .hd span:first-child{text-align:left;font-weight:600}
+.tx .dn{min-width:0;padding-right:8px}
+.tx .dn b{display:block;font:600 13px/1.3 Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .dn em{display:block;font-style:normal;font:500 11px/1.3 Inter;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .dn i{display:block;font-style:normal;font:500 11px/1.3 Inter;color:var(--ink3);margin-top:1px}
+.tx .c{display:grid;place-items:center}
+.tx .c u{width:11px;height:11px;border-radius:50%;background:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.tx .band{grid-column:2/-1;font:500 11.5px/1.3 Inter;color:var(--ink2);border-radius:8px;padding:6px 9px;text-align:center}
+.tx .band.prn{border:1.5px dashed #9CC5C3;color:var(--p)}
+.tx .band.note{background:#F2F5F5}
+.txn{list-style:none;margin:10px 4px 0;padding:0;display:grid;gap:3px}
+.txn li{position:relative;padding-left:12px;font:500 11px/1.4 Inter;color:var(--ink2)}
+.txn li:before{content:"";position:absolute;left:2px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--a)}
+.phase-grid .next{margin-top:30px}
+@media(min-width:1000px){.tx .tr{grid-template-columns:minmax(150px,1.6fr) repeat(10,minmax(28px,1fr))}.phase-grid>div>.sec:first-child{border-top:0}}
+.tx button.band{font:600 12px Inter;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.tx .band .cv{display:grid;font-size:14px;transition:transform .25s var(--ease)}
+.tx .prnd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;max-height:0;overflow:hidden;opacity:0;transition:max-height .3s var(--ease),opacity .2s,margin .3s}
+.tx .prnd span{font:500 11.5px Inter;color:var(--p);background:var(--p-soft);border-radius:6px;padding:3px 8px}
+.tx .tr.open .prnd{max-height:120px;opacity:1;margin-top:8px}
+.tx .tr.open .cv{transform:rotate(180deg)}
+.prnt{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:2px 12px 2px;padding:10px 0;border:0;border-top:1px solid var(--sep);background:none;cursor:pointer;text-align:left}
+.prnt span:first-child{font:600 13px Inter;color:var(--p)}
+.prnt small{flex:1;font:500 11.5px Inter;color:var(--ink3)}
+.prnt .cv{display:grid;font-size:16px;color:var(--p);transition:transform .25s var(--ease)}
+.prnb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
+.prnb>div{overflow:hidden}
+.tx.open .prnb{grid-template-rows:1fr}
+.tx.open .prnt .cv{transform:rotate(180deg)}
+.tx .band.prn{border:1.5px dashed #9CC5C3;color:var(--p)}
+/* ---------- schede interne alla tappa (solo telefono) ---------- */
+.stabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;margin:18px -16px 0;padding:8px 16px 8px;background:rgba(242,245,245,.88);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6)}
+.stabs:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(16,40,43,.07)}
+.stabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0 5px;font:600 11px Inter;color:var(--ink3);cursor:pointer;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.stabs button svg{font-size:18px}
+.stabs button.on{color:var(--p)}
+.stabs .ind{position:absolute;z-index:0;top:8px;bottom:8px;left:0;border-radius:10px;background:var(--surface);box-shadow:0 1px 3px rgba(16,40,43,.08);transition:transform .32s var(--ease),width .32s var(--ease)}
+@media(max-width:999px){
+ .phase-grid{display:block}
+ .phase-grid .sec{display:none;margin-top:0;border-top:0;padding-top:20px;animation:fin .28s var(--ease) both}
+ .phase-grid[data-tab="ob"] .sec[data-k="ob"],.phase-grid[data-tab="lia"] .sec[data-k="lia"],.phase-grid[data-tab="tx"] .sec[data-k="tx"],.phase-grid[data-tab="al"] .sec[data-k="al"],.phase-grid[data-tab="ro"] .sec[data-k="ro"]{display:block}
+ .phase-grid .sech{display:none}
+ .phase-grid .next{margin-top:24px}
+}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(min-width:1000px){.stabs{display:none}}
+.tx .dn b{display:flex !important;align-items:center;justify-content:space-between;gap:4px;overflow:visible !important}
+.tx .dn b .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{flex:none;width:22px;height:22px;margin:-3px 0 -3px 0;border:0;background:none;padding:0;color:#8FA6A7;display:grid;place-items:center;cursor:pointer;border-radius:50%;transition:color .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.ib svg{font-size:15px;stroke-width:2.1}
+.tr.inf .ib{color:var(--p);background:var(--p-soft)}
+.tx .cells{grid-column:2/-1;display:grid;grid-template-columns:repeat(10,1fr);align-items:center;align-self:stretch;position:relative}
+.tinf{position:absolute;left:0;right:0;top:-8px;bottom:-8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 8px;box-sizing:border-box;border-radius:0;background:rgba(232,242,242,.86);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);font:600 11px/1.3 Inter;color:var(--p);z-index:3;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.tr.inf .tinf{opacity:1;pointer-events:auto}
+.lk{display:inline-flex;align-items:center;gap:4px;vertical-align:1px;border:0;margin:2px 4px 2px 0;padding:2px 8px 2px 5px;border-radius:999px;background:var(--p-soft);color:var(--p);font:600 11.5px/1.25 Inter;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s,transform .15s}
+.lk svg{font-size:13px;stroke-width:2.2;flex:none}
+.lk:active{transform:scale(.95);background:#CFE5E4}
+.lk.al{background:var(--alert-soft);color:var(--alert)}
+.lk.ca{background:#E8EEF8;color:var(--d)}
+.lkc{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;align-self:center;padding-left:6px}
+.glist .row.haslk{grid-template-columns:8px 1fr auto}.glist .row.gi.haslk{grid-template-columns:22px 1fr auto}
+.tlx .it.haslk{grid-template-columns:22px 1fr auto}
+.rdet .row.haslk{grid-template-columns:4px 1fr auto !important}
+.lkc .lk{margin:0}
+.tinf .lk{background:#fff}
+.pop .pn{padding-bottom:calc(28px + var(--safe-b))}
+.pop h3{margin:4px 4px 12px}
+.pl{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:var(--r)}
+.pl li{position:relative;padding:10px 14px 10px 28px;font:500 13.5px/1.4 Inter}
+.pl li+li{border-top:1px solid var(--sep)}
+.pl li:before{content:"";position:absolute;left:14px;top:17px;width:5px;height:5px;border-radius:50%;background:var(--a)}
+.pl.s{margin-top:10px;background:none}.pl.s li{font-size:12px;color:var(--ink2);padding:5px 10px 5px 24px}.pl.s li+li{border:0}.pl.s li:before{top:11px;left:12px;background:#A7BDBE}
+.pp{margin:0 4px 8px;font:500 13px/1.45 Inter;color:var(--ink2)}
+.pp+.pl{margin-bottom:6px}
+.pt{display:grid;gap:6px;margin-bottom:10px}
+.pt>div{background:var(--surface);border-radius:2px;padding:10px 14px;box-shadow:inset 4px 0 0 var(--ok);display:grid;grid-template-columns:auto 1fr;column-gap:10px}
+.pt>div.w{box-shadow:inset 4px 0 0 #C9932E}.pt>div.a{box-shadow:inset 4px 0 0 var(--alert)}
+.pt b{font:700 14px Inter}.pt span{font:500 12px Inter;color:var(--ink3);align-self:center}.pt em{grid-column:1/-1;font-style:normal;font:500 13px/1.4 Inter;color:var(--ink);margin-top:2px}
+.pbtn{display:block;margin-top:12px;text-align:center;background:var(--p);color:#fff;border-radius:12px;padding:12px;font:600 14px Inter}
+.txc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 2px 0}
+.txc>span{font:600 11.5px Inter;color:var(--ink3);margin-right:2px}
+.txc .lk{margin:0}
+.ptab{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border-radius:var(--r);overflow:hidden;font:500 12.5px/1.35 Inter}
+.ptab th,.ptab td{padding:9px 10px;text-align:left;vertical-align:top}
+.ptab thead th{font:600 11.5px Inter;color:var(--ink3);background:#F7FAFA}
+.ptab tbody th{font:700 12.5px Inter;color:var(--ink)}
+.ptab tbody tr+tr th,.ptab tbody tr+tr td{border-top:1px solid var(--sep)}
+.ptab td b{font-weight:700;color:var(--p)}
+.ptabs{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);background:#E3EAEA;border-radius:10px;padding:4px;margin-bottom:12px}
+.ptabs button{position:relative;z-index:1;border:0;background:none;padding:7px 0;font:600 12.5px Inter;color:var(--ink2);cursor:pointer}
+.ptabs button.on{color:var(--p)}
+.ptabs .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;background:#fff;border-radius:7px;box-shadow:0 1px 3px rgba(16,40,43,.12);transition:transform .3s var(--ease)}
+.pbody{animation:fin .25s var(--ease) both}
+.pop .pn:has(.ptabs){min-height:min(560px,80vh)}
+.pop .liac .ltab{font-size:12px}
+.tl{display:grid;gap:0;background:var(--surface);border-radius:var(--r);padding:6px 14px}
+.tl .tm{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:10px 0;position:relative}
+.tl .tm+.tm{border-top:1px solid var(--sep)}
+.tmh{display:flex;align-items:flex-start;gap:8px;font:650 12.5px/1.3 Inter;color:var(--p)}
+.tmh i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--p);color:#fff;font:700 11px Inter;font-style:normal;display:grid;place-items:center;margin-top:-1px}
+.tmi{display:grid;gap:6px}
+.tmi div b{display:block;font:600 13px/1.3 Inter}
+.tmi div span{display:block;font:500 11.5px/1.3 Inter;color:var(--ink2)}
+.ptab.lia td,.ptab.lia th{font-size:12px}
+.csec.hid{display:none}
+.q.fx{display:flex;justify-content:space-between;align-items:center;background:#F7FAFA}
+.q.fx h4{margin:0;flex-direction:column;gap:2px}
+.q.fx b{font:700 14px Inter;color:var(--p)}
+.opts.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.yn .opt{justify-content:center}
+.opts.yn .opt i{display:none}
+@media(max-width:999px){.calc-grid{padding-bottom:96px}}
+/* timeline tappe */
+.tlx{position:relative}
+.tlx .st{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:14px}
+.tlx .st:before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#CFDDDD}
+.tlx .st:last-child:before{display:none}
+.tlx .nd{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font:700 13px Inter;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 0 0 4px var(--bg)}
+.tlx .bd{background:var(--surface);border-radius:var(--r);padding:10px 12px 6px}
+.tlx .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.tlx .hd b{font:700 14.5px Inter}
+.tlx .hd span{font:600 11px Inter;color:var(--p);background:var(--p-soft);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.tlx .it{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:7px 0;align-items:start}
+.tlx .it+.it{border-top:1px solid var(--sep)}
+.tlx .ii{display:grid;font-size:16px;color:var(--ink3);margin-top:1px}
+.tlx .it.d .ii{color:var(--a)}
+.tlx .tt b{display:block;font:600 13.5px/1.3 Inter}
+.tlx .tt em{display:block;font-style:normal;font:500 12px/1.4 Inter;color:var(--ink2);margin-top:1px}
+.tlx .tt em .lk{margin:2px 0 0}
+.stage-pre .tlx .nd{background:#00807C}
+/* gantt */
+.gant{background:var(--surface);border-radius:var(--r);padding:10px 12px 12px}
+.gant .gr{display:grid;grid-template-columns:96px repeat(7,1fr);align-items:center;column-gap:3px;min-height:30px;position:relative}
+.gant .gr+.gr{border-top:1px solid var(--sep)}
+.gant .gr b{font:600 12.5px Inter;grid-column:1;grid-row:1}
+.gant .gr i{grid-row:1;font-style:normal;font:600 10.5px/1 Inter;color:#fff;background:var(--p);border-radius:6px;padding:5px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gant .gr i.h{background:var(--d)}
+.gant .gr i.n{padding-left:0;padding-right:0;text-overflow:clip;letter-spacing:-.03em}
+.gant .gr i.p{background:none;color:var(--p);box-shadow:inset 0 0 0 1.5px #9CC5C3}
+.gant .gh{min-height:22px}
+.gant .gh span{font:650 10.5px Inter;color:var(--ink3);text-align:center;grid-row:1}
+.gant .gh span.home{color:var(--d)}
+.gant.c .gr{min-height:24px}.gant.c .gr i{padding:3px 3px;font-size:9.5px}.gant.c .gr b{font-size:11.5px}
+.gant.c .gr{grid-template-columns:84px repeat(7,1fr)}
+/* home */
+.hgrid{margin-top:14px}
+.hgrid .sh .sa{margin-left:auto;display:inline-flex;align-items:center;gap:1px;color:var(--p);font:600 12px Inter;text-transform:none}
+.hgrid .sh .sa svg{font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center;background:var(--surface);border-radius:var(--r);padding:9px 10px;box-shadow:0 1px 2px rgba(16,40,43,.05),0 3px 10px rgba(16,40,43,.04);transition:transform .15s}
+.tile:active{transform:scale(.97)}
+
+.tile .ti{grid-row:1/3;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:var(--p);color:#fff}
+.tile.pre .ti{background:#00918C}.tile.dis .ti{background:var(--d)}
+.tile b{font:650 13.5px/1.2 Inter}
+.tile small{font:500 11px/1.25 Inter;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard{display:block}
+.tch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tch a{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border-radius:var(--r);padding:11px 6px;font:600 13px Inter;color:var(--p)}
+.tch a svg{font-size:16px}
+@media(min-width:1000px){.hgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:start}.tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:999px){.calc-grid{padding-bottom:160px !important}}
+.hhead{display:flex;align-items:center;gap:12px}
+.hhead .mark{flex:none;width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,#0E5C63,#0B4F55 55%,#093F44);display:grid;place-items:center;box-shadow:0 6px 16px rgba(11,79,85,.25)}
+.hhead .mark svg{width:36px;height:36px}
+.hhead .eyebrow{margin:0 0 1px}
+.hhead h1{margin:0}
+.hbar{display:grid;grid-template-columns:3fr 3fr 2fr;gap:4px;margin:12px 0 0}
+.hbar i{height:4px;border-radius:2px;background:var(--a)}.hbar i.rec{background:var(--p)}.hbar i.dis{background:var(--d)}
+.hgrid{margin-top:6px}
+.hgrid .sh{margin-top:14px}
+.tile{padding:7px 9px}
+.tile .ti{width:28px;height:28px;font-size:15px}
+.gant.c{padding:6px 10px 8px}
+.gant.c .gr{min-height:21px}
+.gant.c .gh{min-height:18px}
+.tch a{padding:9px 6px}
+@media(max-width:999px){body.home-v .main{padding-bottom:calc(74px + var(--safe-b))}}
+@media(max-width:999px){
+ .hwrap{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px - 74px - var(--safe-b))}
+ .hwrap .hgrid{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:0;padding-top:clamp(4px,1.2dvh,14px)}
+ .hwrap .hgrid section:first-child{flex:1.25;display:flex;flex-direction:column}
+ .hwrap .hgrid section:last-child{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+ .hwrap .tiles{flex:1;grid-auto-rows:1fr;max-height:400px}
+ .hwrap .tile{padding:clamp(7px,1.3dvh,14px) 10px}
+ .hwrap .hgrid .sh{margin-top:clamp(8px,1.8dvh,22px)}
+ .hwrap .gant.c .gr{min-height:clamp(21px,3.4dvh,32px)}
+ .hwrap .gant.c{padding:clamp(6px,1dvh,12px) 10px}
+ .hwrap .tch a{padding:clamp(9px,1.5dvh,15px) 6px}
+}
+.liac .ptabs.lt button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;font:650 13px Inter}
+.liac .ptabs.lt button small{font:500 10.5px Inter;color:var(--ink3)}
+.ltab{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border-radius:var(--r);overflow:hidden;font:500 12.5px/1.3 Inter;text-align:center}
+.ltab thead th{font:600 10.5px Inter;color:var(--ink3);padding:8px 4px 6px;background:#F7FAFA}
+.ltab th:first-child{text-align:left;padding-left:12px}
+.ltab tbody th{font:650 12.5px Inter;text-align:left;padding:7px 4px 7px 12px;white-space:nowrap}
+.ltab td{padding:7px 4px}
+.ltab td b{display:block;font:750 14px Inter;color:var(--p)}
+.ltab td small{display:block;font:500 10.5px Inter;color:var(--ink3)}
+.ltab tbody tr+tr th,.ltab tbody tr+tr td{border-top:1px solid var(--sep)}
+.lsub{font:600 11.5px Inter;color:var(--ink3);margin:12px 4px 6px}
+.lflow{display:flex;align-items:stretch;gap:4px;flex-wrap:nowrap}
+.lflow>div{flex:1;min-width:0;background:var(--surface);border-radius:10px;padding:7px 8px;box-shadow:inset 0 3px 0 var(--p)}
+.lflow>div.w{box-shadow:inset 0 3px 0 #C9932E}
+.lflow b{display:block;font:650 12px/1.25 Inter}
+.lflow span{display:block;font:500 10.5px/1.3 Inter;color:var(--ink2);margin-top:1px}
+.lflow .ar{flex:none;align-self:center;display:grid;font-size:13px;color:var(--ink3);background:none;box-shadow:none;padding:0;margin:0}
+.lnote{list-style:none;margin:10px 4px 0;padding:0;display:grid;gap:2px}
+.lnote li{position:relative;padding-left:11px;font:500 11px/1.4 Inter;color:var(--ink2)}
+.lnote li:before{content:"";position:absolute;left:1px;top:6px;width:4px;height:4px;border-radius:50%;background:#A7BDBE}
+.lkc .lk{width:32px;height:32px;padding:0;justify-content:center;border-radius:50%;margin:0}
+.lkc .lk span{display:none}
+.lkc .lk svg{font-size:17px}
+.pgo{margin-top:14px;width:100%;display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;border:0;cursor:pointer;text-align:left;background:var(--surface);border-radius:10px;padding:6px 10px 6px 7px;box-shadow:0 1px 2px rgba(16,40,43,.06),0 4px 14px rgba(16,40,43,.05);-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.pgo:active{transform:scale(.985)}
+.pgo .pi{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--p);color:#fff}
+.pgo.pre .pi{background:#00807C}.pgo.dis .pi{background:var(--d)}
+.pgo .pt2 small{display:block;font:600 10.5px Inter;color:var(--ink3);letter-spacing:.01em}
+.pgo .pt2 b{display:block;font:650 14px/1.25 Inter;color:var(--ink)}
+.pgo .pn2{min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;font:700 11.5px Inter;color:var(--p);background:var(--p-soft)}
+.pgo.pre .pn2{color:#00807C;background:rgba(0,161,156,.1)}.pgo.dis .pn2{color:var(--d);background:rgba(61,90,152,.1)}
+.pgo .pc{display:grid;font-size:15px;color:var(--ink3)}
+.pgo>b{font:600 13px Inter;color:var(--ink)}
+.altg .sh:first-child{margin-top:18px}
+button.row{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tdo{font:600 10.5px Inter;color:#9A6B12;background:#FBF1DD;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.docinfo{margin:22px 4px 0;display:grid;gap:4px}
+.docinfo b{font:650 12.5px Inter;color:var(--ink2)}
+.docinfo span{font:500 11.5px/1.45 Inter;color:var(--ink3)}
+@media(min-width:1000px){.altg{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.altg>div>.sh:first-child{margin-top:18px}}
+.phl{display:flex;align-items:center;gap:8px;margin:0 0 6px;flex-wrap:wrap}
+.phs{display:inline-flex;align-items:center;gap:6px;font:650 11.5px Inter;color:var(--p);background:var(--p-soft);border-radius:999px;padding:3px 9px 3px 7px}
+.phs i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.6)}
+.phs.pre{color:#00807C;background:rgba(0,161,156,.11)}.phs.dis{color:var(--d);background:rgba(61,90,152,.11)}
+.phd{font:500 12px Inter;color:var(--ink3)}
+.sttitle h1{line-height:1.05}
+.tgw .gant .gr{min-height:28px}
+.tdays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tdays a{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:var(--r);padding:9px 10px;box-shadow:0 1px 2px rgba(16,40,43,.05),0 3px 10px rgba(16,40,43,.04);transition:transform .15s}
+.tdays a:active{transform:scale(.97)}
+.tdays a span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--p);color:#fff;flex:none}
+.tdays a.pre span{background:#00918C}.tdays a.dis span{background:var(--d)}
+.tdays a b{font:650 13px Inter}
+@media(min-width:1000px){.tdays{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:999px){
+ .twrap{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px - 74px - var(--safe-b))}
+ .twrap .tgw{flex:1.6;display:flex;flex-direction:column;margin-top:clamp(8px,1.6dvh,18px)}
+ .twrap .tgw .gant{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(8px,1.4dvh,16px) 12px}
+ .twrap .tgw .gant .gr{min-height:clamp(28px,4.6dvh,46px)}
+ .twrap .tgw .gant .gr i{padding:clamp(5px,0.9dvh,9px) 4px;font-size:11px}
+ .twrap .sh{margin-top:clamp(12px,2.4dvh,26px) !important}
+ .twrap .tdays{flex:1;grid-auto-rows:1fr;max-height:190px}
+ .twrap .tdays a{padding:clamp(9px,1.8dvh,18px) 10px}
+}
+/* ---------- motion ---------- */
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sin{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.97)}55%{transform:scale(1.02)}100%{transform:none}}
+.view{display:none}.view.on{display:block;animation:vin .42s var(--ease) both}
+.slide{animation:sin .36s var(--ease) both}
+.stag>*{animation:vin .45s var(--ease) both;animation-delay:calc(var(--n,0)*40ms)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- desktop ---------- */
+@media(min-width:1000px){
+ body{font-size:15px}
+ .tabbar{display:none}
+ .app{display:grid;grid-template-columns:248px 1fr}
+ .side{display:flex;min-height:100vh;flex-direction:column;position:sticky;top:0;height:100vh;padding:22px 14px;background:var(--surface);border-right:1px solid var(--sep)}
+ .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+ .brand .m{width:40px;height:40px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center;font:800 10.5px Inter;letter-spacing:.01em}
+ .brand b{display:block;font:750 16px Inter}.brand span{font-size:12px;color:var(--ink2)}
+ .side nav{display:flex;flex-direction:column;gap:2px}
+ .side nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;font:600 14.5px Inter;color:var(--ink2);transition:background .2s,color .2s}
+ .side nav a svg{font-size:19px}
+ .side nav a:hover{background:var(--bg);color:var(--ink)}
+ .side nav a.on{background:var(--p-soft);color:var(--p)}
+ .side nav a.dis{opacity:.45;pointer-events:none}
+ .side .scope{margin-top:auto;font-size:12px;color:var(--ink2);background:var(--bg);border-radius:12px;padding:12px}
+ .side .scope b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:2px}
+ .main{max-width:1180px;padding:36px 48px 56px;width:100%}
+ h1{font-size:36px}
+ .home-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start;margin-top:8px}
+ .home-grid .sh:first-child{margin-top:0}
+ .pods{grid-template-columns:repeat(5,1fr)}
+ .strip{margin:18px 0 0;padding:2px 0 4px;flex-wrap:wrap;overflow:visible}
+ .phase-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:4px}
+ .roles{flex-wrap:wrap;margin:0;padding:0}
+ .calc-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+ .calc-grid>div:last-child{position:sticky;top:24px}
+ .res{position:static;padding:0;margin-top:10px}
+ .res .in{max-width:none;padding:18px 18px 18px 20px}
+ .res .sc{font-size:40px}
+ .opts.h{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side">
+  <div class="brand"><div class="m">ERAS</div><div><b>Percorso ERAS</b><span>Protesi anca e ginocchio · Verduno</span></div></div>
+  <nav id="snav"></nav>
+ </aside>
+ <main class="main" id="main"></main>
+</div>
+<nav class="tabbar" id="tnav"></nav>
+<script>
+const I={"flag": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />\n</svg>", "droplets": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\" />\n  <path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\" />\n</svg>", "mouse": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\" />\n  <path d=\"M12 6v4\" />\n</svg>", "book-open": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M12 5v16\" />\n  <path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />\n</svg>", "smartphone": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" />\n  <path d=\"M12 18h.01\" />\n</svg>", "shield": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />\n</svg>", "pill": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\" />\n  <path d=\"m8.5 8.5 7 7\" />\n</svg>", "clipboard-pen": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M16 4h2a2 2 0 0 1 2 2v2\" />\n  <path d=\"M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />\n  <path d=\"M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" />\n  <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\" />\n</svg>", "clipboard-list": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" />\n  <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" />\n  <path d=\"M12 11h4\" />\n  <path d=\"M12 16h4\" />\n  <path d=\"M8 11h.01\" />\n  <path d=\"M8 16h.01\" />\n</svg>", "user-check": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m16 11 2 2 4-4\" />\n  <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n  <circle cx=\"9\" cy=\"7\" r=\"4\" />\n</svg>", "syringe": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m18 2 4 4\" />\n  <path d=\"m17 7 3-3\" />\n  <path d=\"M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5\" />\n  <path d=\"m9 11 4 4\" />\n  <path d=\"m5 19-3 3\" />\n  <path d=\"m14 4 6 6\" />\n</svg>", "siren": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" />\n  <path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" />\n  <path d=\"M21 12h1\" />\n  <path d=\"M18.5 4.5 18 5\" />\n  <path d=\"M2 12h1\" />\n  <path d=\"M12 2v1\" />\n  <path d=\"m4.929 4.929.707.707\" />\n  <path d=\"M12 12v6\" />\n</svg>", "footprints": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" />\n  <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" />\n  <path d=\"M16 17h4\" />\n  <path d=\"M4 13h4\" />\n</svg>", "ellipsis": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"1\" />\n  <circle cx=\"19\" cy=\"12\" r=\"1\" />\n  <circle cx=\"5\" cy=\"12\" r=\"1\" />\n</svg>", "droplet": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\" />\n</svg>", "glass-water": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z\" />\n  <path d=\"M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0\" />\n</svg>", "coffee": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M10 2v2\" />\n  <path d=\"M14 2v2\" />\n  <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" />\n  <path d=\"M6 2v2\" />\n</svg>", "phone": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />\n</svg>", "armchair": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3\" />\n  <path d=\"M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z\" />\n  <path d=\"M5 18v2\" />\n  <path d=\"M19 18v2\" />\n</svg>", "dumbbell": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" />\n  <path d=\"m2.5 21.5 1.4-1.4\" />\n  <path d=\"m20.1 3.9 1.4-1.4\" />\n  <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" />\n  <path d=\"m9.6 14.4 4.8-4.8\" />\n</svg>", "info": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M12 16v-4\" />\n  <path d=\"M12 8h.01\" />\n</svg>", "snowflake": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m10 20-1.25-2.5L6 18\" />\n  <path d=\"M10 4 8.75 6.5 6 6\" />\n  <path d=\"m14 20 1.25-2.5L18 18\" />\n  <path d=\"m14 4 1.25 2.5L18 6\" />\n  <path d=\"m17 21-3-6h-4\" />\n  <path d=\"m17 3-3 6 1.5 3\" />\n  <path d=\"M2 12h6.5L10 9\" />\n  <path d=\"m20 10-1.5 2 1.5 2\" />\n  <path d=\"M22 12h-6.5L14 15\" />\n  <path d=\"m4 10 1.5 2L4 14\" />\n  <path d=\"m7 21 3-6-1.5-3\" />\n  <path d=\"m7 3 3 6h4\" />\n</svg>", "check": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M20 6 9 17l-5-5\" />\n</svg>", "calendar-check": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M8 2v3\" />\n  <path d=\"M16 2v3\" />\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />\n  <path d=\"M3 9h18\" />\n  <path d=\"m9 15 2 2 4-4\" />\n</svg>", "stairs": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 20.5h5v-5h5v-5h5v-5h4\"/></svg>", "sunrise": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M12 2v8\" />\n  <path d=\"m4.93 10.93 1.41 1.41\" />\n  <path d=\"M2 18h2\" />\n  <path d=\"M20 18h2\" />\n  <path d=\"m19.07 10.93-1.41 1.41\" />\n  <path d=\"M22 22H2\" />\n  <path d=\"m8 6 4-4 4 4\" />\n  <path d=\"M16 18a4 4 0 0 0-8 0\" />\n</svg>", "catheter": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 2v9a3 3 0 0 0 3 3h3\"/><path d=\"M11 9.5h8a1 1 0 0 1 1 1V19a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z\"/><path d=\"M14 13.5h3\"/><path d=\"M14 16.5h3\"/><path d=\"M16.5 21v1\"/></svg>", "wind": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" />\n  <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" />\n  <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" />\n</svg>", "heart-pulse": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />\n  <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />\n</svg>", "house": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" />\n  <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n</svg>", "droplet-off": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M18.715 13.186C18.29 11.858 17.384 10.607 16 9.5c-2-1.6-3.5-4-4-6.5a10.7 10.7 0 0 1-.884 2.586\" />\n  <path d=\"m2 2 20 20\" />\n  <path d=\"M8.795 8.797A11 11 0 0 1 8 9.5C6 11.1 5 13 5 15a7 7 0 0 0 13.222 3.208\" />\n</svg>", "person-standing": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"5\" r=\"1\" />\n  <path d=\"m9 20 3-6 3 6\" />\n  <path d=\"m6 8 6 2 6-2\" />\n  <path d=\"M12 10v4\" />\n</svg>", "chevron-down": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m6 9 6 6 6-6\" />\n</svg>", "moon": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />\n</svg>", "utensils": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" />\n  <path d=\"M7 2v20\" />\n  <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />\n</svg>", "flask-conical": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\" />\n  <path d=\"M6.453 15h11.094\" />\n  <path d=\"M8.5 2h7\" />\n</svg>", "chevron-right": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m9 18 6-6-6-6\" />\n</svg>", "files": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\" />\n  <path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\" />\n  <path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\" />\n</svg>", "activity": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />\n</svg>", "chevron-left": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m15 18-6-6 6-6\" />\n</svg>", "bandage": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M10 10.01h.01\" />\n  <path d=\"M10 14.01h.01\" />\n  <path d=\"M14 10.01h.01\" />\n  <path d=\"M14 14.01h.01\" />\n  <path d=\"M18 6v12\" />\n  <path d=\"M6 6v12\" />\n  <rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\" />\n</svg>", "target": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <circle cx=\"12\" cy=\"12\" r=\"6\" />\n  <circle cx=\"12\" cy=\"12\" r=\"2\" />\n</svg>", "stethoscope": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M11 2v2\" />\n  <path d=\"M5 2v2\" />\n  <path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\" />\n  <path d=\"M8 15a6 6 0 0 0 12 0v-3\" />\n  <circle cx=\"20\" cy=\"10\" r=\"2\" />\n</svg>", "circle-alert": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" />\n  <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />\n</svg>", "sheet": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" />\n  <line x1=\"3\" x2=\"21\" y1=\"9\" y2=\"9\" />\n  <line x1=\"3\" x2=\"21\" y1=\"15\" y2=\"15\" />\n  <line x1=\"9\" x2=\"9\" y1=\"9\" y2=\"21\" />\n  <line x1=\"15\" x2=\"15\" y1=\"9\" y2=\"21\" />\n</svg>", "notebook-pen": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" />\n  <path d=\"M2 6h4\" />\n  <path d=\"M2 10h4\" />\n  <path d=\"M2 14h4\" />\n  <path d=\"M2 18h4\" />\n  <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />\n</svg>", "timer": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" />\n  <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" />\n  <circle cx=\"12\" cy=\"14\" r=\"8\" />\n</svg>", "ban": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M4.929 4.929 19.07 19.071\" />\n</svg>", "calculator": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" />\n  <line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\" />\n  <line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\" />\n  <path d=\"M16 10h.01\" />\n  <path d=\"M12 10h.01\" />\n  <path d=\"M8 10h.01\" />\n  <path d=\"M12 14h.01\" />\n  <path d=\"M8 14h.01\" />\n  <path d=\"M12 18h.01\" />\n  <path d=\"M8 18h.01\" />\n</svg>", "chart-column": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M3 3v16a2 2 0 0 0 2 2h16\" />\n  <path d=\"M18 17V9\" />\n  <path d=\"M13 17V5\" />\n  <path d=\"M8 17v-3\" />\n</svg>", "home": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" />\n  <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n</svg>", "file-text": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" />\n  <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" />\n  <path d=\"M10 9H8\" />\n  <path d=\"M16 13H8\" />\n  <path d=\"M16 17H8\" />\n</svg>", "test-tube": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5c-1.4 0-2.5-1.1-2.5-2.5V2\" />\n  <path d=\"M8.5 2h7\" />\n  <path d=\"M14.5 16h-5\" />\n</svg>", "route": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15\" />\n  <circle cx=\"18\" cy=\"19\" r=\"3\" />\n  <circle cx=\"6\" cy=\"5\" r=\"3\" />\n</svg>", "thermometer": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\" />\n</svg>", "apple": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M12 6.528V3a1 1 0 0 1 1-1h0\" />\n  <path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\" />\n</svg>", "gauge": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m12 14 4-4\" />\n  <path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />\n</svg>", "clock": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M12 6v6l4 2\" />\n</svg>", "triangle-alert": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" />\n  <path d=\"M12 9v4\" />\n  <path d=\"M12 17h.01\" />\n</svg>", "nut": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M16.847 5.847 20 9a7.23 7.23 0 011.551 7.516C21.241 17.352 21 17.932 21 19v1a1 1 0 01-1 1h-1c-1.069 0-1.648.242-2.485.552A7.2 7.2 0 019.002 20l-3.155-3.153\" />\n  <path d=\"M18.21 5.43c-1.71.69-5.07 1.07-6.71 1.07.46 1.38.91 2.74.61 4.88a.88.88 0 01-.73.74c-1.78.28-3.54-.17-4.88-.62 0 1.64-.38 5-1.07 6.71-.21.52-.82.55-1.17.12A10 10 0 0118.33 4.26c.43.35.4.97-.12 1.17\" />\n  <path d=\"M4.93 4.93 3 3a.7.7 0 010-1\" />\n</svg>", "arrow-right": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M5 12h14\" />\n  <path d=\"m12 5 7 7-7 7\" />\n</svg>", "clipboard-check": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" />\n  <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" />\n  <path d=\"m9 14 2 2 4-4\" />\n</svg>", "users": "<svg\n  class=\"i\"\n  xmlns=\"http://www.w3.org/2000/svg\"\n \n \n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n>\n  <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n  <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" />\n  <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" />\n  <circle cx=\"9\" cy=\"7\" r=\"4\" />\n</svg>"};
+const $=s=>document.querySelector(s);
+const TABS=[['percorso','Percorso','route'],['terapia','Terapia','pill'],['strumenti','Strumenti','calculator'],['altro','Altro','ellipsis']];
+const tabHTML=c=>TABS.map(([id,t,ic])=>`<a href="#${id}" data-t="${id}" class="">${I[ic]}<span>${t}</span></a>`).join('');
+$('#tnav').innerHTML=tabHTML();$('#snav').innerHTML=tabHTML();
+
+const STAGES=[
+ ['prericovero','Prericovero','clipboard-check','pre','settimane prima','Eleggibilità, ottimizzazione, educazione'],
+ ['giorno-prima','Giorno prima','moon','pre','ricovero','Maltodestrine, diario'],
+ ['sala','Sala operatoria','syringe','pre','intervento','Spinale, LIA, TXA, ≥ 36 °C'],
+ ['pod0','POD 0','person-standing','rec','giorno dell’intervento','In piedi entro 4-6 ore'],
+ ['pod1','POD 1','footprints','rec','primo giorno','Cammina, stop fluidi EV'],
+ ['pod2','POD 2','stairs','rec','secondo giorno','Scale, autonomia'],
+ ['pod35','POD 3–5','calendar-check','dis','giorni 3, 4 e 5','Criteri raggiunti → a casa'],
+ ['dimissione','Dimissione','house','dis','a casa','Terapia, esercizi, allarmi']];
+const CLS={pre:'a',rec:'',dis:'d'};
+
+// ---------- HOME ----------
+// ---------- POD 1 ----------
+const ROLES=[['inf','Infermiere','IN','#2F7D5B'],['fis','Fisioterapista','FT','#B7791F'],['fia','Fisiatra','FS','#7A4FA0'],['ort','Ortopedico','OR','#0B4F55'],['ane','Anestesista','AN','#3D5A98']];
+// ---------- DATI DELLE TAPPE ----------
+const SD={
+ prericovero:{tl:1,passa:['Verso il ricovero','Eleggibile · esami e punteggi fatti · paziente istruito · rientro a casa comunicato'],goalsH:'Passaggi',goalsL:'Passaggi',
+  goals:[['Eleggibilità ERAS','scheda Allegato F [[criteri|ELIG]]','clipboard-check'],['Esami','emocromo · ferritina, TSAT, PCR · creatinina, eGFR · HbA1c nei diabetici · richiesta trasfusionale','test-tube'],['Punteggi','TUG · RAPT · NRS-2002 · Apfel [[come si calcolano|SCORE]]','timer'],['Rientro a casa','domicilio = standard · giorno previsto e caregiver comunicati [[RAPT e supporto|RAPT]]','house'],['Brochure','consegnata e spiegata','book-open'],['Preriabilitazione','iscrizione agli incontri · 6 esercizi secondo l’intervento, diario da portare al ricovero','dumbbell'],['Digiuno e maltodestrine','istruzioni consegnate [[schema|DIG]]','glass-water'],['Terapie croniche','anticoagulanti e antidiabetici: indicazioni scritte','pill']],
+  alH:'Segnalare al medico',alL:'Soglie',
+  alerts:[['droplet','Hb < 13','→ SIMT · < 12 → rinvio [[anemia e ferro|ANEM]]'],['activity','HbA1c ≥ 7,5%','≥ 8% → rinvio [[diabete|HBA]]'],['apple','NRS-2002 ≥ 3 · BMI < 18,5 o ≥ 35','→ dietista o dietologo [[nutrizione|NUT]]'],['house','RAPT < 6','→ struttura · avvisare COT'],['timer','TUG > 12 s','rischio caduta → supporto domiciliare']],
+  roles:{
+   inf:{az:[['Infermiera di percorso','scheda F, punteggi, prelievi, brochure, digiuno, iscrizione agli incontri']]},
+   fis:{az:[['Incontri di gruppo','6 esercizi secondo l’intervento, 3 livelli (Allegato G) · consegnare il diario']]},
+   ort:{az:[['Eleggibilità','confermare l’inserimento in lista'],['In cartella','intervento e lato · durata profilassi ATE · destinazione · giorno previsto · terapie croniche'],['Ferro EV','carenza e intervento < 6 sett. → carbossimaltosio 15 mg/kg ≥ 7 gg prima']]},
+   ane:{az:[['Idoneità','ASA I–II · ASA III con conferma · ASA IV escluso'],['Apfel','in scheda · morfina intratecale = +1'],['Terapie croniche','indicazioni scritte su anticoagulanti e antidiabetici']]}}},
+ 'giorno-prima':{passa:['Verso la sala','Maltodestrine fatte · diario ritirato · digiuno corretto'],
+  goals:[['Maltodestrine 400 mL','la sera · soluzione al 12,5%','moon'],['Pasto leggero','fino a 6 h prima, anche latte','coffee'],['Liquidi chiari e maltodestrine 200 mL','fino a 2 h prima','glass-water'],['Diario degli esercizi','ritirare al ricovero','notebook-pen'],['Ricovero la mattina stessa','dose serale a casa · diabetici: ometterla','sunrise']],
+  alH:'Attenzione',alL:'Allerte',
+  alerts:[['activity','Diabetici: HGT > 200','prima delle maltodestrine → saltare la dose']],
+  roles:{
+   inf:{az:[['Maltodestrine e glicemie','a carico dell’infermiere di reparto'],['Antibiotico e terapie croniche','secondo i protocolli aziendali e le indicazioni del prericovero']]},
+   ane:{az:[['Benzodiazepine','non in reparto · eventuale ansiolisi in sala durante le manovre anestesiologiche']]}}},
+ sala:{tl:1,passa:['Verso il reparto','Temperatura ≥ 36 °C · LIA e TXA fatti · carico nel verbale'],goalsH:'Momento per momento',goalsL:'Timeline',
+  goals:[['Spinale','levo/bupivacaina 0,5% 10–15 mg [[se controindicata|SPIN]]','syringe'],['Analgesia locoregionale','PTA: LIA · PTG/PMG: ACB + LIA · ropivacaina totale ≤ 3 mg/kg [[varianti|LOCO]]','target'],['Cocktail LIA','[[preparazione e tempi|LIA]]','flask-conical'],['Acido tranexamico','1 g EV prima dell’incisione + 2 g IA a capsula chiusa [[varianti|TXA]]','droplet'],['Normotermia ≥ 36 °C','aria forzata dalla presala · paziente sempre coperto','thermometer'],['Fluidi','cristalloidi bilanciati 1–4 mL/kg/h · 500–1.000 mL in spinale di routine','droplets'],['Medicazione e dispositivi','[[PICO, drenaggio, catetere|MED]]','bandage'],['Verbale','carico · precauzioni d’anca solo se indicate','clipboard-pen'],['Compressione pneumatica','dalla sala fino alla piena mobilizzazione','activity']],
+  alH:'Eccezioni',alL:'Eccezioni',
+  alerts:[['pill','Ketorolac nella LIA','no con eGFR < 30, GI attivo, scompenso NYHA III–IV'],['syringe','Spinale controindicata','generale [[schema|SPIN]]'],['droplet','TXA controindicato','ipersensibilità, trombosi acuta, ematuria, convulsioni'],['syringe','Né ACB né LIA','morfina intratecale 50–100 µg → FR e sedazione 24 h · bladder scan a 6 h · Apfel +1']],
+  roles:{
+   ane:{az:[['Check-list LIA','indicare fascia di peso e se escludere il ketorolac'],['ASA ≥ 3 o cardiopatia','fluidoterapia guidata da parametri emodinamici · ipotensione → boli 200–300 mL, poi vasopressori']]},
+   ort:{az:[['LIA','PTG/PMG: siringa 1 nel tempo profondo, siringa 2 prima della chiusura'],['TXA IA','2 g a capsula chiusa, con ago'],['Drenaggio','non di routine · se presente, chiuderlo 2 h dopo il TXA']]},
+   inf:{az:[['Aria forzata','in presala subito dopo la spinale · per tutto l’intervento'],['Catetere','solo se > 2 h o diuresi da monitorare · se possibile rimuoverlo in sala o recovery']]}}},
+ pod0:{passa:['Verso POD 1','In piedi · si alimenta · dolore ok con terapia PO'],
+  goals:[['In piedi entro 4–6 h','caviglia e ginocchio mobili, PAS ≥ 90, no capogiro, nausea o sudorazione da seduto → se no, riprovare dopo 2 h','person-standing'],['Liquidi subito → Vitto Comune','senza fase liquida, se no nausea [[diabetici e dieta|DIAB]]','utensils'],['Crioterapia','20–30 min più volte/die · cute protetta · in cartella [[priorità e cautele|CRIO]]','snowflake'],['Compressione pneumatica','dalla sala fino alla piena mobilizzazione [[profilassi ATE|ATE]]','shield']],
+  alerts:[['gauge','NRS > 6 a riposo','1 h dopo Depalgos'],['syringe','Morfina intratecale','FR e sedazione 24 h · bladder scan a 6 h'],['heart-pulse','Sanguinamento o anemia','[[sintomi di anemia|SINT]]']],
+  roles:{
+   inf:{az:[['Verticalizzazione','con FT · se assente → OSS'],['Diabetici','HGT × 48 h · obiettivo < 180']]},
+   fis:{az:[['Carico','da verbale · precauzioni d’anca solo se indicate'],['Weekend','sabato presente il FT · domenica → recupero il lunedì']]},
+   ort:{az:[['Verbale','carico completo come tollerato · parziale o sfiorante solo con motivazione · precauzioni d’anca solo se servono']]}}},
+ pod1:{passa:['Verso POD 2','Cammina · stop fluidi EV · rimozione catetere e drenaggio'],
+  goals:[['Cammina con ausili','≥ 3/die oltre FT · assistito fino all’autonomia','footprints'],['Stop fluidi EV','se beve, non vomita, urina · accesso venoso via dopo le terapie EV delle 8','droplets'],['Rimozione catetere','entro 24 h → bladder scan se non urina [[gestione|MED]]','catheter'],['Rimozione drenaggio','alla 1ª mobilizzazione, entro 24 h','droplet-off'],['Prelievo','emocromo · creatinina · elettroliti','test-tube'],['Visita fisiatrica','destinazione confermata','stethoscope']],
+  alerts:[['gauge','NRS > 6 a riposo','1 h dopo Depalgos'],['droplet','Bladder scan ≥ 600 mL','≥ 400 se disagio → cateterismo intermittente · sotto soglia → ricontrollare dopo 2 h'],['test-tube','Hb < 8 o calo ≥ 3 con Hb < 11','[[esiti Hb|HB]] [[sintomi di anemia|SINT]]'],['activity','Creatinina ≥ +0,3','vs preoperatorio'],['footprints','Non cammina con ausili entro POD 1','registrare in cartella · PTG/PMG → enoxaparina 35 gg']],
+  roles:{
+   inf:{az:[['Fine turno','obiettivi verificati · ritardi → medico']]},
+   fis:{az:[['Esercizi attivi','Allegato D'],['In cartella','distanza e scale']]},
+   fia:{az:[['Destinazione','domicilio = standard · [[calcola il RAPT|RAPT]]'],['RAPT > 9','→ domicilio'],['RAPT 6–9','→ domicilio + supporto · struttura solo con motivazione scritta'],['RAPT < 6','→ struttura · attivare COT']]},
+   ort:{az:[['Carico','verificare quello prescritto · scostamenti in cartella'],['Hb 8–9,9 o calo ≥ 3 con Hb < 11','→ ferro EV · ripetere Hb domani'],['Hb < 8 o sintomi','→ valutazione trasfusionale · Hb ogni giorno'],['Creatinina ≥ +0,3','→ stop etoricoxib · schema senza FANS · ripetere creatinina domani']]},
+   ane:{az:[['Etoricoxib CI','→ schema senza FANS [[alternative|ALT]]']]}}},
+ pod2:{passa:['Verso la dimissione','Scale con stampelle · trasferimenti autonomi'],
+  goals:[['Scale con stampelle','obiettivo 10 gradini','stairs'],['Trasferimenti autonomi','letto, sedia, WC','armchair'],['Cammina con ausili','≥ 3/die oltre FT','footprints'],['Dimissione in POD 3?','decisa alla visita del mattino se criteri attesi','calendar-check']],
+  alerts:[['gauge','NRS > 6 a riposo','1 h dopo Depalgos'],['test-tube','Hb fuori soglia o creatinina ≥ +0,3','[[esiti Hb|HB]]'],['heart-pulse','Anemia, sanguinamento, oliguria','[[esami su criterio|ESA]]']],
+  roles:{
+   inf:{az:[['Dimissione domani','emocromo oggi · avvisare paziente, caregiver, COT']]},
+   fis:{az:[['In cartella','distanza e scale']]}}},
+ pod35:{passa:['Verso casa','Tutti i criteri ✓ · dimissione decisa il giorno prima'],crit:true,
+  goals:['Funzionali',['70 m con 2 stampelle'],['10 gradini'],['Trasferimenti autonomi','letto, sedia, WC'],['Igiene e vestizione autonome'],
+   'Clinici',['NRS ≤ 4 a riposo · ≤ 6 in movimento','con terapia PO'],['No nausea, si alimenta'],['Diuresi spontanea'],['Ferita non secernente'],['Parametri stabili, apiretico'],['Esami nei limiti','emocromo del giorno prima [[esiti Hb|HB]]'],
+   'Organizzativi',['Destinazione e caregiver ✓'],['Terapia prescritta e spiegata'],['Esercizi consegnati'],['Allarmi e recapito consegnati']],
+  alerts:[['clock','POD 4 ancora in reparto','motivo in cartella'],['circle-alert','POD 5 senza criteri','→ ortopedico + fisiatra · motivo in cartella'],['test-tube','Hb < 8 o sintomi','valutazione trasfusionale [[esiti Hb|HB]]']],
+  roles:{
+   inf:{az:[['Giorno prima','emocromo · avvisare paziente, caregiver, COT']]},
+   fis:{az:[['Esercizi domiciliari','consegnati e spiegati']]},
+   fia:{az:[['POD 5 senza criteri','con ortopedico → degenza o trasferimento']]},
+   ort:{az:[['Fase di avvio','nessuna dimissione prima di POD 3'],['Programmare','il giorno prima, alla visita del mattino'],['Dimettere','appena criteri ✓, anche nel weekend · domenica: medico di guardia']]}}},
+ dimissione:{passa:['Prima che esca','Terapia scritta e spiegata · esercizi domiciliari · segni di allarme e recapito · destinazione e caregiver confermati'],give:true,
+  goals:[['Terapia scritta e spiegata','ortopedico · stessi farmaci del reparto','pill'],['Esercizi domiciliari','fisioterapista','dumbbell'],['Segni di allarme e recapito','infermiere','siren'],['Destinazione e caregiver ✓','infermiere → COT [[RAPT e supporto|RAPT]]','house'],['Medicazione','occlusiva 14 gg · PICO resta in sede [[gestione|MED]]','bandage'],['Scheda di aderenza','infermiere · Allegato E','clipboard-check']],
+  alerts:[],roles:{}}
+};
+const PAR=['Paracetamolo','1000 mg PO',['6','14','22'],'con Depalgos: 8 · 20 [[dosi|PARA]]'],PAN=['Pantoprazolo','20 mg',['8'],'finché assume etoricoxib'],ENO=['Enoxaparina','4.000 UI SC',['8'],'PTA 35 gg · PTG/PMG 14 gg [[estensione|ATE]]'],
+ DEP=['Depalgos','PTA 5/325 · PTG/PMG 10/325','prn','NRS > 4 riposo / > 6 movimento · max 3/die · ≥ 75 anni o < 50 kg: 5/325'],MAC=['Macrogol','1 bustina',['8'],'nei giorni con Depalgos'];
+const VAR=['[[Varianti e regole|TXV]]'];
+const VARD='';
+const TER={
+ pod0:[['Paracetamolo','1000 mg EV',['6','12','18','24']],['Etoricoxib','90 mg PO','note','al rientro in reparto'],['Desametasone','0,1 mg/kg EV','note','in sala, dopo la spinale'],['Pantoprazolo','40 mg EV','note','in sala'],['Enoxaparina','4.000 UI SC','note','prima dose alle 8 del POD 1'],DEP,MAC,['Antiemetici','','note','[[schema PONV secondo Apfel|PONV]]']],
+ pod1:[PAR,['Etoricoxib','90 mg',['12']],['Pantoprazolo','40 mg EV',['8'],'con il desametasone · da POD 2: 20 mg PO'],['Desametasone','0,1 mg/kg EV',['8'],'2ª dose · max 10 mg · diabetici solo se HGT a digiuno < 200 · poi via l’accesso venoso'],ENO,DEP,MAC],
+ pod2:[PAR,['Etoricoxib','90 mg',['12'],'ultimo giorno a 90 mg · da POD 3 → 60 mg'],PAN,ENO,DEP,MAC],
+ pod35:[PAR,['Etoricoxib','60 mg',['12'],'da POD 3, prosegue a domicilio'],PAN,ENO,DEP,MAC],
+ dimissione:[['Paracetamolo','1000 mg',['8','14','20'],'con Depalgos: 8 · 20 · fino al giorno 14, poi al bisogno'],['Etoricoxib','60 mg',['12'],'fino al giorno 14 · giorno 7 se rischio CV'],['Pantoprazolo','20 mg',['8'],'finché assume etoricoxib'],['Enoxaparina','4.000 UI SC',['8'],'PTA 35 gg · PTG/PMG 14 gg [[estensione|ATE]]'],['Depalgos','PTA 5/325 · PTG/PMG 10/325','prn','max 3/die · PTG 7 gg · PTA 3 gg'],['Macrogol','1 bustina',['8'],'nei giorni con Depalgos']]};
+const TERM={};const TERM_OLD={sala:[['Ingresso in sala',[['Pantoprazolo','40 mg EV']]],['Spinale',[['Levo/bupivacaina 0,5%','10–15 mg'],['Desametasone','0,1 mg/kg EV · max 10 mg']]],['Prima dell’incisione',[['Acido tranexamico','1 g EV'],['ACB · PTG/PMG','single-shot']]],['Durante',[['LIA','vedi preparazione'],['Fluidi','500–1.000 mL'],['Temperatura','≥ 36 °C']]],['Fine intervento',[['Paracetamolo','1 g EV'],['Acido tranexamico','2 g IA'],['PONV','secondo Apfel']]],['Recovery',[['Temperatura','≥ 36 °C'],['Compressione pneumatica','fino alla piena mobilizzazione']]]]};
+const POPG_SALA=1;
+const HRS=['6','8','10','12','14','16','18','20','22','24'];
+let stab='ob';
+let role=(()=>{try{return localStorage.getItem('eras-role')||'inf'}catch(e){return 'inf'}})();
+const chk={};
+const GRPN={pre:'Prima dell’intervento',rec:'Recupero',dis:'Finestra di dimissione'};
+function stHead(id){const i=STAGES.findIndex(s=>s[0]===id),s=STAGES[i],pv=STAGES[i-1],nx=STAGES[i+1];
+ return `<a class="back" href="#percorso">${I['chevron-left']}Percorso</a>
+ <div class="sthead"><button class="sttitle" id="stpick"><div class="phl"><span class="phs ${s[3]}"><i></i>${GRPN[s[3]]}</span><span class="phd">${s[4]}</span></div><h1>${s[1]}${I['chevron-down']}</h1></button>
+ <div class="arrows"><a href="#t-${pv?pv[0]:''}" class="${pv?'':'off'}" aria-label="Tappa precedente">${I['chevron-left']}</a><a href="#t-${nx?nx[0]:''}" class="${nx?'':'off'}" aria-label="Tappa successiva">${I['chevron-right']}</a></div></div>
+ <nav class="segbar" id="segbar">${STAGES.map((x,k)=>`<a href="#t-${x[0]}" aria-label="${x[1]}"><i class="${x[3]} ${k<i?'past':''} ${k===i?'on':''}"></i></a>`).join('')}<span class="seglbl"></span></nav>`}
+
+const POP={
+ SINT:['Sintomi di anemia',`<ul class="pl"><li>Tachicardia</li><li>Ipotensione ortostatica</li><li>Dispnea</li><li>Astenia che impedisce la mobilizzazione</li></ul>`],
+ HB:['Esito del controllo Hb',`<div class="pt"><div><b>Hb ≥ 10</b><span>calo &lt; 3, oppure Hb ≥ 11</span><em>solo controlli fissi: POD 1 e pre-dimissione</em></div><div class="w"><b>Hb 8–9,9</b><span>oppure calo ≥ 3 con Hb &lt; 11</span><em>ferro EV · ripetere Hb il giorno dopo · dimissibile se calo &lt; 1</em></div><div class="a"><b>Hb &lt; 8</b><span>oppure sintomi</span><em>valutazione trasfusionale + ferro EV · Hb ogni giorno fino a stabilità</em></div></div>
+  <ul class="pl s"><li>Calo rispetto all’Hb preoperatoria</li><li>Ferro EV: carbossimaltosio 15 mg/kg, max 1.000 mg, prima della dimissione</li><li>Trasfusione: soglie del protocollo PBM aziendale</li></ul>`],
+ ESA:['Esami su criterio',`<p class="pp">Fissi per tutti: emocromo, creatinina, elettroliti in POD 1 · emocromo il giorno prima della dimissione. Nelle giornate intermedie prelevare solo se:</p>
+  <ul class="pl"><li>Hb o calo fuori soglia al controllo precedente <br>[[esiti Hb|HB]]</li><li>Creatinina ≥ +0,3 mg/dL vs preoperatorio → ripetere il giorno dopo</li><li>Elettroliti alterati in POD 1 → ripetere il giorno dopo</li><li>Sintomi di anemia, sanguinamento o oliguria</li></ul>`],
+ ELIG:['Eleggibilità ERAS',`<p class="pp"><b>Inclusione</b> · tutti presenti</p><ul class="pl"><li>Protesi primaria elettiva monolaterale: PTA, PTG, PMG</li><li>Età ≥ 18 anni</li><li>ASA I–II · ASA III con conferma dell’anestesista</li><li>TUG eseguito senza aiuto (ausilio abituale ammesso)</li></ul><p class="pp" style="margin-top:12px"><b>Esclusione</b> · basta uno</p><ul class="pl"><li>Revisione, protesi su frattura, protesi oncologica</li><li>Protesi bilaterale one-stage</li><li>ASA IV, comorbidità non compensate, eGFR &lt; 15 o dialisi</li><li>Deterioramento cognitivo o mancata collaborazione</li></ul><ul class="pl s"><li>Il non eleggibile segue il percorso abituale di reparto</li></ul>`],
+ SCORE:['Punteggi del prericovero',`<div class="pt"><div><b>TUG</b><em>seduto su sedia con braccioli → si alza, cammina 3 m al passo abituale, si gira, torna e si risiede · senza aiuto = eleggibile · &gt; 12 s → supporto domiciliare</em></div><div><b>RAPT</b><em>6 domande, 1–12 punti → destinazione</em></div><div><b>NRS-2002</b><em>a tutti · ≥ 3 → dietista · &gt; 5 → dietologo</em></div><div><b>Apfel</b><em>femmina, non fumatore, PONV o cinetosi, morfina intratecale prevista · 1 punto ciascuno</em></div></div><a class="pbtn" href="#rapt">Apri il calcolatore RAPT</a>`],
+ DIG:['Digiuno e maltodestrine',`<div class="pt"><div><b>Sera prima</b><em>maltodestrine 400 mL · soluzione al 12,5%</em></div><div><b>Fino a 6 h</b><em>pasto leggero, anche latte</em></div><div><b>Fino a 2 h</b><em>liquidi chiari e maltodestrine 200 mL</em></div></div><ul class="pl s"><li>Diabetici: HGT prima di ogni dose → saltarla se &gt; 200</li><li>Ricovero la mattina stessa: dose serale a casa · diabetici: ometterla</li></ul>`],
+ ANEM:['Anemia e ferro',`<div class="pt"><div class="a"><b>Hb &lt; 10</b><em>rinvio · ricerca della causa</em></div><div class="a"><b>Hb 10–11,9</b><em>rinvio fino alla correzione</em></div><div class="w"><b>Hb 12–12,9</b><em>terapia · intervento confermato · SIMT</em></div><div><b>Hb ≥ 13</b><em>procedere</em></div></div><p class="pp"><b>Ferro</b> se carenza: ferritina &lt; 30, o 30–100 con TSAT &lt; 20% o PCR &gt; 5</p><ul class="pl"><li>Intervento ≥ 6 sett. → ferro orale</li><li>Intervento &lt; 6 sett. → carbossimaltosio 15 mg/kg EV, max 1.000 mg, ≥ 7 gg prima</li><li>Entro 7 gg con Hb ≥ 12 → operare · ferro EV dopo</li><li>Hb &lt; 13 o anemia non sideropenica → SIMT, protocollo PBM aziendale</li></ul>`],
+ HBA:['Diabete · HbA1c',`<div class="pt"><div><b>&lt; 7,5%</b><em>procedere</em></div><div class="w"><b>7,5–7,9%</b><em>fruttosamina: &lt; 293 procedere · ≥ 293 rinvio</em></div><div class="a"><b>≥ 8%</b><em>rinvio · ottimizzazione diabetologica</em></div></div><ul class="pl s"><li>Fruttosamina: glicemia delle ultime 2–3 settimane</li><li>Dopo il rinvio: fruttosamina a 2–3 settimane</li></ul>`],
+ NUT:['Nutrizione · NRS-2002',`<div class="pt"><div><b>&lt; 3</b><em>nessun rischio</em></div><div class="w"><b>≥ 3</b><em>valutazione del dietista</em></div><div class="a"><b>&gt; 5</b><span>o BMI &lt; 18,5</span><em>visita del dietologo</em></div><div class="w"><b>BMI ≥ 35</b><em>dietista per il calo ponderale</em></div></div><ul class="pl s"><li>Protesi elettiva: +1 · età ≥ 70 anni: +1</li></ul>`],
+ SPIN:['Spinale',`<div class="pt"><div><b>Standard</b><em>levobupivacaina o bupivacaina 0,5% · 10–15 mg (2–3 mL) · durata 120–180 min (bupivacaina 90–150) · sedazione con propofol se serve</em></div><div class="a"><b>Controindicata</b><em>generale con anestetici a breve durata d’azione (propofol, remifentanil, fentanil; eventuale ketamina) · BIS</em></div></div>`],
+ LOCO:['Analgesia locoregionale',`<div class="pt"><div><b>PTA</b><em>LIA · se non praticabile: PENG preoperatorio</em></div><div><b>PTG · PMG</b><em>ACB single-shot + LIA</em></div><div class="w"><b>Senza ACB</b><em>solo LIA</em></div><div class="a"><b>Né ACB né LIA</b><em>morfina intratecale 50–100 µg · FR e sedazione 24 h · bladder scan a 6 h · Apfel +1</em></div></div><ul class="pl s"><li>Ropivacaina totale LIA + blocco ≤ 3 mg/kg</li></ul>`],
+ LIA:['Cocktail LIA',`<table class="ptab lia"><thead><tr><th>Peso</th><th>PTA · 1 × 60 mL</th><th>PTG/PMG · 2 × 60 mL</th></tr></thead><tbody><tr><th>50–59 kg</th><td>ropi 1% <b>15 mL</b><br>fisiologica 44</td><td>ropi 1% <b>10 mL</b><br>fisiologica 109</td></tr><tr><th>60–69 kg</th><td>ropi 1% <b>18 mL</b><br>fisiologica 41</td><td>ropi 1% <b>14 mL</b><br>fisiologica 105</td></tr><tr><th>70–99 kg</th><td>ropi 1% <b>20 mL</b><br>fisiologica 39</td><td>ropi 1% <b>15 mL</b><br>fisiologica 104</td></tr><tr><th>≥ 100 kg</th><td>ropi 1% <b>25 mL</b><br>fisiologica 34</td><td>ropi 1% <b>20 mL</b><br>fisiologica 99</td></tr></tbody></table><ul class="pl s"><li>+ ketorolac 1 mL in ogni preparazione · escluso (eGFR &lt; 30, GI, scompenso) → 1 mL di fisiologica in più</li><li>Fascia di peso e ketorolac: li indica l’anestesista alla check-list</li><li>&lt; 50 kg: decide l’anestesista</li></ul><p class="pp" style="margin-top:10px"><b>Quando iniettare</b></p><div class="pt"><div><b>PTG · PMG</b><em>siringa 1 nel tempo profondo → siringa 2 prima della chiusura → TXA 2 g IA a capsula chiusa → drenaggio chiuso 2 h</em></div><div class="w"><b>PTA</b><em>siringa da 60 mL periarticolare → TXA 2 g IA a capsula chiusa</em></div></div><ul class="pl s"><li>Allegato A</li></ul>`],
+ TXA:['Acido tranexamico',`<div class="pt"><div><b>1 g EV</b><em>prima dell’incisione</em></div><div><b>2 g IA</b><em>dopo la chiusura della capsula, con ago</em></div><div class="w"><b>Funzione renale ridotta</b><em>creatinina 1,36–5,66 → 10 mg/kg · oltre 5,66 → 5 mg/kg</em></div><div class="a"><b>Controindicato</b><em>ipersensibilità, trombosi venosa o arteriosa acuta, ematuria attiva, convulsioni</em></div></div>`],
+ PARA:['Paracetamolo · dosi e orari',`<table class="ptab"><thead><tr><th></th><th>Senza Depalgos</th><th>Con Depalgos</th></tr></thead><tbody><tr><th>POD 0 · EV</th><td>1000 mg<br><b>× 4</b></td><td>1000 mg<br><b>× 3</b></td></tr><tr><th>Da POD 1 · PO</th><td>1000 mg<br><b>6 · 14 · 22</b></td><td>1000 mg<br><b>8 · 20</b></td></tr><tr><th>&lt; 50 kg</th><td>15 mg/kg<br><b>stessi orari</b></td><td>15 mg/kg<br><b>stessi orari</b></td></tr><tr><th>Domicilio</th><td>1000 mg<br><b>8 · 14 · 20</b></td><td>1000 mg<br><b>8 · 20</b></td></tr></tbody></table><ul class="pl s"><li>Prima dose EV in sala a fine intervento; per bocca da POD 1</li><li>Depalgos: max 3 cp/die · ogni cp contiene 325 mg di paracetamolo</li></ul>`],
+ DOL:['Obiettivo dolore',`<div class="pt"><div><b>NRS ≤ 4</b><span>a riposo</span><em>e ≤ 6 in movimento, con terapia orale a orario</em></div><div class="w"><b>NRS &gt; 4</b><span>riposo · &gt; 6 movimento</span><em>Depalgos (PTA 5/325 · PTG/PMG 10/325), max 3 cp/die, con macrogol</em></div><div class="a"><b>NRS &gt; 6</b><span>a riposo, 1 h dopo Depalgos</span><em>chiamare il medico di guardia</em></div></div><ul class="pl s"><li>Se il dolore resta alto: rivedere lo schema multimodale prima di aumentare gli oppioidi</li></ul>`],
+ ALT:['Alternative all’etoricoxib',`<div class="pt"><div class="w"><b>Etoricoxib CI</b><em>schema senza FANS: paracetamolo e desametasone come da schema · Depalgos al bisogno già con NRS &gt; 3 a riposo o &gt; 5 al movimento</em></div><div class="w"><b>LIA</b><em>senza ketorolac se eGFR &lt; 30, GI attivo o scompenso NYHA III–IV · con la sola controindicazione cardiovascolare il ketorolac resta</em></div><div class="w"><b>Creatinina ≥ +0,3</b><span>vs preoperatorio</span><em>stop etoricoxib → schema senza FANS · ripetere creatinina il giorno dopo</em></div><div><b>Rischio CV</b><em>etoricoxib solo con PA controllata, fino a POD 7</em></div></div><ul class="pl s"><li>Controindicazioni: cardiopatia ischemica, arteriopatia, malattia cerebrovascolare, NYHA II–IV, PA persistentemente &gt; 140/90 non controllata, eGFR &lt; 30, ulcera o sanguinamento GI attivi, MICI</li></ul>`],
+ DIAB:['Diabetici',`<ul class="pl"><li>HGT per 48 h · obiettivo &lt; 180 mg/dL</li><li>Desametasone delle 8 in POD 1 solo se HGT a digiuno &lt; 200</li><li>NRS-2002 &lt; 3 → Vitto a Ridotto Contenuto Glucidico</li><li>NRS-2002 ≥ 3 → Vitto Comune (prevale il rischio nutrizionale)</li><li>Terapia antidiabetica abituale: riprendere quando si alimenta regolarmente, secondo il protocollo aziendale</li></ul><ul class="pl s"><li>Tutti: apporti ridotti o calo di peso in degenza → consulenza dietistica</li></ul>`],
+ CRIO:['Crioterapia',`<p class="pp">Se non c’è un dispositivo per ogni paziente, assegnarlo in quest’ordine:</p><div class="pt"><div><b>1</b><em>PTG non cementata</em></div><div><b>2</b><em>PTG cementata</em></div><div><b>3</b><em>PTA</em></div><div class="w"><b>Altri</b><em>ghiaccio, fino al giorno 7</em></div></div><ul class="pl"><li>Sedute di 20–30 min più volte al giorno, dal POD 0</li><li>Cute protetta e controllata a ogni seduta</li><li>Cautela: neuropatia periferica, arteriopatia, disturbi della sensibilità</li><li>Sedute con il dispositivo in cartella (indicatore di audit)</li></ul>`],
+ MED:['Medicazione, drenaggio, catetere',`<div class="pt"><div><b>Medicazione</b><em>occlusiva 14 gg · non aprirla per controlli · cambio solo se satura</em></div><div><b>PICO</b><span>BMI ≥ 35, diabete, PTG non cementata, secrezione</span><em>resta in sede anche a domicilio · secrezione persistente: cambi giorni 1–3, PICO dal giorno 3, debridement da valutare dopo il 7°</em></div><div><b>Drenaggio</b><span>non di routine · in fase 1 solo PTG non cementata</span><em>rimozione il prima possibile, alla 1ª mobilizzazione, entro 24 h</em></div><div class="w"><b>Catetere</b><em>rimozione entro 24 h · bladder scan ≥ 600 mL (≥ 400 con disagio) → cateterismo intermittente · sotto soglia → ricontrollare dopo 2 h</em></div></div><ul class="pl s"><li>Rischio di ritenzione: uomo, età &gt; 70 anni, ipertrofia prostatica, oppioidi</li></ul>`],
+ ATE:['Profilassi ATE',`<div class="pt"><div><b>PTA</b><em>35 giorni</em></div><div><b>PTG e PMG</b><em>14 giorni · 35 con i criteri sotto</em></div></div><p class="pp">Estensione a 35 giorni dopo PTG e PMG: basta <b>un</b> criterio</p><ul class="pl"><li>TEV pregresso</li><li>Neoplasia attiva</li><li>Trombofilia nota</li><li>BMI ≥ 35</li><li>Età &gt; 85 anni</li><li>Mobilizzazione precoce non riuscita</li></ul>
+  <p class="pp" style="margin-top:12px"><b>Situazioni particolari</b></p><ul class="pl"><li>eGFR &lt; 30 → enoxaparina 2.000 UI/die</li><li>Già in terapia anticoagulante → riprendere la terapia abituale al posto della profilassi (protocollo aziendale)</li><li>Non può fare iniezioni → apixaban 2,5 mg × 2/die o rivaroxaban 10 mg/die, stesse durate</li></ul>
+  <ul class="pl s"><li>Enoxaparina 4.000 UI alle 8, prima dose alle 8 del POD 1</li><li>Compressione pneumatica intermittente dalla sala fino alla piena mobilizzazione</li><li>Mobilizzazione non riuscita entro POD 1 → registrare in cartella</li></ul>`],
+ PONV:['Profilassi PONV secondo Apfel',`<div class="pt"><div><b>Apfel 0</b><em>desametasone dopo la spinale</em></div><div><b>Apfel 1–2</b><em>+ ondansetron 4–8 mg EV a fine intervento</em></div><div><b>Apfel 3–4</b><em>+ ondansetron 4–8 mg EV + metoclopramide 10 mg EV</em></div></div><p class="pp"><b>Rescue</b></p><ul class="pl"><li>Dopo Apfel 0: ondansetron 4 mg EV · intervallo ≥ 6 h</li><li>Dopo Apfel 1–2: metoclopramide 10 mg EV · max 30 mg/die per 5 giorni</li><li>Dopo Apfel 3–4: alizapride (Limican) 50 mg EV</li></ul>`],
+ RAPT:['RAPT · destinazione',`<div class="pt"><div><b>&gt; 9</b><em>domicilio</em></div><div class="w"><b>6–9</b><em>domicilio con supporto · struttura solo con motivazione scritta del fisiatra</em></div><div class="a"><b>&lt; 6</b><em>struttura · attivata in prericovero, confermata dal fisiatra</em></div></div><ul class="pl"><li>TUG &gt; 12 s, fragilità, ASA ≥ 3, BMI ≥ 40 o nessun caregiver → supporto domiciliare definito in prericovero</li><li>Struttura: presa in carico entro la VII giornata (da definire con COT e Direzione Medica)</li></ul><a class="pbtn" href="#rapt">Apri il calcolatore RAPT</a>`]};
+const ALK=new Set(['ALT','SPIN','LOCO','TXA','DIAB','TXV','SALAV']);
+const fmt=h=>h.replace(/\[\[(.+?)\|(#?\w+)\]\]/g,(m,l,k)=>k[0]==='#'?`<a class="lk ca" href="${k}">${I.calculator}<span>${l}</span></a>`:ALK.has(k)?`<button class="lk al" type="button" data-pop="${k}">${I['triangle-alert']}<span>${l}</span></button>`:`<button class="lk" type="button" data-pop="${k}">${I.info}<span>${l}</span></button>`);
+function placeLk(root){(root||document).querySelectorAll('.glist .row,.alert .row,.tlx .it,.rdet .row').forEach(r=>{if(r.querySelector(':scope > .lkc'))return;let ks=[...r.querySelectorAll('.lk')];if(!ks.length)return;let c=document.createElement('span');c.className='lkc';
+  const pb=ks.filter(k=>k.dataset.pop);
+  if(pb.length>1){const g=document.createElement('button');g.type='button';g.className='lk'+(pb.some(k=>k.classList.contains('al'))?' al':'');g.dataset.pop='G:'+pb.map(k=>k.dataset.pop).join(',');g.dataset.lbls=pb.map(k=>k.textContent.trim()).join('|');g.innerHTML=(pb.some(k=>k.classList.contains('al'))?I['triangle-alert']:I.info);g.setAttribute('aria-label',g.dataset.lbls.replace(/\|/g,', '));pb.forEach(k=>k.remove());ks=ks.filter(k=>!k.dataset.pop);ks.unshift(g)}
+  ks.forEach(k=>{k.setAttribute('aria-label',k.getAttribute('aria-label')||k.textContent.trim());k.title=k.getAttribute('aria-label');c.appendChild(k)});const last=r.lastElementChild;if(r.matches('.alert .row')&&last&&!last.textContent.trim()&&!last.children.length){last.replaceWith(c)}else r.appendChild(c);r.classList.add('haslk');
+  r.querySelectorAll('em,.t > span').forEach(e=>{if(!e.textContent.trim()&&!e.children.length)e.style.display='none';else e.innerHTML=e.innerHTML.replace(/\s+$/,'')});})}
+const pop=document.createElement('div');pop.className='sheet pop';pop.innerHTML='<div class="bg"></div><div class="pn"><div class="grab"></div><h3 id="poph"></h3><div id="popc"></div></div>';document.body.appendChild(pop);
+pop.querySelector('.bg').onclick=()=>pop.classList.remove('on');
+const POPG={SALAV:['Sala · varianti',[['LIA','LIA'],['LOCO','Blocchi'],['TXA','TXA'],['PONV','PONV']]],TXV:['Terapia · varianti e regole',[['PARA','Paracetamolo'],['ALT','Etoricoxib'],['DIAB','Diabetici'],['DOL','Dolore']]]};
+let popTab=0;
+function openPop(k,lbls){setTimeout(()=>placeLk($('#popc')),0);
+ if(k&&k.startsWith('G:')){const ks=k.slice(2).split(','),ls=(lbls||'').split('|');POPG[k]=[POP[ks[0]][0].split(' · ')[0],ks.map((x,i)=>[x,(ls[i]||POP[x][0]).replace(/^./,c=>c.toUpperCase())])];popTab=0}
+ if(k==='LIAP'){$('#poph').textContent='Cocktail LIA';$('#popc').innerHTML=liaHTML();bindLia();pop.classList.add('on');return}
+ if(POPG[k]){const [t,tabs]=POPG[k];$('#poph').textContent=t;
+  const draw=()=>{$('#popc').innerHTML=`<div class="ptabs" style="--n:${tabs.length}">${tabs.map(([kk,l],i)=>`<button data-i="${i}" class="${i===popTab?'on':''}">${l}</button>`).join('')}<i class="ind" style="width:calc((100% - 8px)/${tabs.length});transform:translateX(${popTab*100}%)"></i></div><div class="pbody">${fmt(POP[tabs[popTab][0]][1])}</div>`;
+   $('#popc').querySelectorAll('.ptabs button').forEach(b=>b.onclick=e=>{e.stopPropagation();popTab=+b.dataset.i;draw()})};
+  if(popTab>=tabs.length)popTab=0;draw();pop.classList.add('on');return}
+ const p=POP[k];if(!p)return;$('#poph').textContent=p[0];$('#popc').innerHTML=fmt(p[1]);pop.classList.add('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('.lk');if(b&&b.dataset.pop){e.preventDefault();e.stopPropagation();openPop(b.dataset.pop,b.dataset.lbls)}else if(e.target.closest('.pop a')){pop.classList.remove('on')}},true);
+function rolesOf(id){return ROLES.filter(r=>{const x=SD[id].roles[r[0]];return x&&((x.az&&x.az.length)||(x.ric&&x.ric.length))})}
+function curRole(id){const rs=rolesOf(id);return rs.some(r=>r[0]===role)?role:rs[0][0]}
+const secH=(ic,t,sm,cl)=>`<div class="sech ${cl||''}"><span class="si">${I[ic]}</span><h2>${t}</h2>${sm?`<small>${sm}</small>`:''}</div>`;
+function txHTML(id){if(TERM[id])return `<div class="tl">${TERM[id].map(([m,its],i)=>`<div class="tm"><span class="tmh"><i>${i+1}</i>${m}</span><div class="tmi">${its.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></div>`).join('')}</div><div class="txc">[[Varianti di sala|SALAV]]</div>`;
+const now=new Date().getHours();const nxh=HRS.find(h=>+h>now)||'6';
+ const PRN=['Depalgos','Macrogol','Antiemetici'];
+ const row=([n,d,t,sub])=>{const inf=sub&&Array.isArray(t);return `<div class="tr"><div class="dn"><b><span class="nm">${n}</span>${inf?`<button class="ib" type="button" aria-label="Dettagli">${I.info}</button>`:''}</b>${d?`<em>${d}</em>`:''}</div>${
+  Array.isArray(t)?`<div class="cells">${HRS.map(h=>`<span class="c">${t.includes(h)?'<u></u>':''}</span>`).join('')}${inf?`<div class="tinf" role="button">${sub}</div>`:''}</div>`:`<div class="band ${t}">${sub}</div>`}</div>`};
+ const fx=TER[id].filter(r=>!PRN.includes(r[0])),pr=TER[id].filter(r=>PRN.includes(r[0]));
+ return `<div class="tx"><div class="tr hd"><span>Ore</span>${HRS.map(h=>`<span class="${h===nxh?'nx':''}">${h}</span>`).join('')}</div>${fx.map(row).join('')}
+  ${pr.length?`<button class="prnt" type="button"><span>Al bisogno</span><small>${pr.map(r=>r[0].split(' ')[0]).join(' · ')}</small><span class="cv">${I['chevron-down']}</span></button><div class="prnb"><div>${pr.map(row).join('')}</div></div>`:''}
+ </div>${id!=='dimissione'?`<div class="txc">${VAR.join('')}</div>`:''}`}
+function stageView(id){return fmt(stageView0(id))}
+function stageView0(id){const D=SD[id];
+ const goals=D.goals.map(g=>typeof g==='string'?`</div><div class="gsub">${g}</div><div class="group glist">`:`<div class="row ${g[2]?'gi':''}">${g[2]?`<span class="gic">${I[g[2]]}</span>`:'<span class="dot"></span>'}<span class="t"><b>${g[0]}</b>${g[1]?`<span>${g[1]}</span>`:''}</span></div>`).join('');
+ const sGoal=D.tl?`<section class="sec" data-k="ob">${secH('route',D.goalsH)}${tlHTML(id)}</section>`:`<section class="sec" data-k="ob">${secH('target',D.goalsH||(D.crit?'Criteri di dimissione':D.give?'Da consegnare':'Obiettivi'),D.crit?'tutti':'')}<div class="group glist">${goals}</div></section>`.replace(/<div class="group glist"><\/div>/g,'');
+ const sAl=D.alerts.length?`<section class="sec" data-k="al">${secH('siren',D.alH||'Allerta il medico se','','al')}<div class="group alert">${D.alerts.map(([ic,a,b])=>`<div class="row"><span class="ico">${I[ic]}</span><span class="t"><b>${a}</b><span>${b}</span></span><span></span></div>`).join('')}</div></section>`:'';
+ const sLia=D.lia?`<section class="sec" data-k="lia">${secH('flask-conical','Cocktail LIA','Allegato A')}${liaHTML()}</section>`:'';const hasTx=!!(TER[id]||TERM[id]);const sTx=!hasTx?'':`<section class="sec" data-k="tx">${secH('pill',id==='dimissione'?'Terapia a domicilio':TERM[id]?'Farmaci in sala':'Terapia',TERM[id]?'momento per momento':'Allegato H')}${txHTML(id)}</section>`;
+ const i=STAGES.findIndex(s=>s[0]===id),nx=STAGES[i+1],hasR=rolesOf(id).length,r=hasR?curRole(id):null;
+ const sRo=!hasR?'':`<section class="sec" data-k="ro">${secH('users','Ruoli','')}
+  <div class="roles">${rolesOf(id).map(([rid,t,ab,c])=>`<button data-r="${rid}" class="${rid===r?'on':''}" style="--rc:${c}"><span class="av">${ab}</span>${t}</button>`).join('')}</div>
+  <div class="rdet" id="rdet">${roleHTML(id,r)}</div></section>`;
+ const next='';
+ return `${stHead(id)}<div class="stage-${STAGES[i][3]}"><button class="pgo ${STAGES[i][3]}" type="button" data-passa="${id}"><span class="pi">${I['flag']}</span><b>Obiettivo tappa</b><span class="pc">${I['chevron-right']}</span></button>
+  ${(()=>{const T=[['ob',D.goalsL||(D.crit?'Criteri':D.give?'Consegne':'Obiettivi'),'target'],['tx',TERM[id]?'Farmaci':'Terapia','pill',hasTx],['lia','LIA','flask-conical',!!D.lia],['al',D.alL||'Allerte','siren',D.alerts.length],['ro','Ruoli','users',hasR]].filter(t=>t[3]===undefined||t[3]);if(!T.some(t=>t[0]===stab))stab='ob';
+   return `<nav class="stabs" id="stabs" style="--n:${T.length}">${T.map(([k,t,ic])=>`<button data-k="${k}" class="${k===stab?'on':''}">${I[ic]}<span>${t}</span></button>`).join('')}<i class="ind"></i></nav>`})()}
+  <div class="phase-grid" data-tab="${stab}"><div>${sGoal}${sAl}</div><div>${sTx}${sLia}${sRo}${next}</div></div></div>`}
+function roleHTML(id,r){const R=SD[id].roles[r];const c=ROLES.find(x=>x[0]===r)[3];
+ const row=(a,b)=>`<div class="row noicon" style="grid-template-columns:4px 1fr"><span style="width:4px;height:100%;min-height:26px;border-radius:2px;background:${c};opacity:.85"></span><span class="t"><b>${a}</b><span>${b}</span></span></div>`;
+ const sec=(t,arr)=>arr&&arr.length?`<div class="rsub">${t}</div><div class="group">${arr.map(([a,b])=>row(a,b)).join('')}</div>`:'';
+ return `<div class="slide" style="margin-top:12px"><div class="group">${(R.az||[]).map(([a,b])=>row(a,b)).join('')}</div>${sec('Richieste',R.ric)}</div>`}
+function bindStage(id){
+ const pg0=document.querySelector('.pgo');if(pg0)pg0.onclick=()=>{const D=SD[id];$('#poph').textContent='Obiettivo tappa · '+D.passa[0].replace(/^Verso /,'verso ');$('#popc').innerHTML=`<p class="pp">Obiettivi da raggiungere per passare alla tappa successiva:</p><ul class="pl">${D.passa[1].split(' · ').map(x=>`<li>${x.replace(/^./,c=>c.toUpperCase())}</li>`).join('')}</ul>`;pop.classList.add('on')};
+ bindLia();
+ const tog=tr=>{const on=!tr.classList.contains('inf');document.querySelectorAll('.tx .tr.inf').forEach(x=>x.classList.remove('inf'));if(on)tr.classList.add('inf')};
+ document.querySelectorAll('.tx .ib').forEach(b=>b.onclick=e=>{e.stopPropagation();tog(b.closest('.tr'))});
+ document.querySelectorAll('.tinf').forEach(x=>x.onclick=e=>{e.stopPropagation();tog(x.closest('.tr'))});
+ const sb=$('#stabs'),pg=document.querySelector('.phase-grid');
+ const place=()=>{const b=sb.querySelector('button.on');const ind=sb.querySelector('.ind');ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`};
+ requestAnimationFrame(place);
+ sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{stab=b.dataset.k;sb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pg.dataset.tab=stab;place();
+  const top=sb.getBoundingClientRect().top+scrollY-8;if(scrollY>top)scrollTo({top,behavior:'instant'})});
+ document.querySelectorAll('.prnt').forEach(b=>b.onclick=()=>b.closest('.tx').classList.toggle('open'));
+ document.querySelectorAll('.roles button').forEach(b=>b.onclick=()=>{const rs=rolesOf(id),prev=rs.findIndex(x=>x[0]===curRole(id));role=b.dataset.r;try{localStorage.setItem('eras-role',role)}catch(e){}
+  document.querySelectorAll('.roles button').forEach(x=>x.classList.toggle('on',x===b));const now=rs.findIndex(x=>x[0]===role);$('#rdet').innerHTML=fmt(roleHTML(id,role));placeLk($('#rdet'));$('#rdet .slide').style.setProperty('--dx',(now>prev?16:-16)+'px')});
+ bindHead();}
+
+// ---------- RAPT ----------
+const RQ=[['Età',[['≤ 65 anni',2],['66–75 anni',1],['> 75 anni',0]]],['Sesso',[['Maschio',2],['Femmina',1]]],['Distanza percorsa a piedi',[['Oltre 2 isolati',2],['1–2 isolati',1],['Solo in casa',0]]],['Ausilio per camminare',[['Nessuno',2],['Un bastone',1],['Stampelle o girello',0]]],['Assistenza domiciliare abituale',[['Al massimo 1 volta a settimana',1],['2 o più volte a settimana',0]]],['Avrà qualcuno a casa dopo l’intervento?',[['Sì',3],['No',0]]]];
+// ---------- STRUMENTI ----------
+const YN=[['Sì',1],['No',0]];
+const CALCS={
+ rapt:{t:'RAPT',ic:'house',ey:'Destinazione alla dimissione',sub:'6 domande · prericovero',lead:'Risk Assessment and Prediction Tool. Da compilare in prericovero.',max:12,
+  secs:[{qs:RQ.map(([q,o],i)=>['r'+i,q,o])}],
+  score(a){const ks=RQ.map((_,i)=>'r'+i),n=ks.filter(k=>k in a).length,s=ks.reduce((t,k)=>t+(a[k]||0),0);
+   if(n<ks.length)return{cls:'',sc:`${s}<small>/12</small>`,t:`${ks.length-n} risposte mancanti`,d:'Il risultato compare a questionario completo'};
+   if(s>9)return{cls:'s-ok',sc:`${s}<small>/12</small>`,t:'Domicilio',d:'Rientro a casa come standard',k:0};
+   if(s>=6)return{cls:'s-mid',sc:`${s}<small>/12</small>`,t:'Domicilio con supporto',d:'Struttura solo con motivazione del fisiatra',k:1};
+   return{cls:'s-bad',sc:`${s}<small>/12</small>`,t:'Struttura riabilitativa',d:'Attivare la COT dal prericovero',k:2}},
+  interp:[['> 9','Domicilio','standard'],['6 – 9','Domicilio con supporto','struttura solo con motivazione del fisiatra'],['< 6','Struttura riabilitativa','avvisare medico e COT']],
+  note:'TUG > 12 s, fragilità, ASA ≥ 3, BMI ≥ 40 o nessun caregiver → supporto domiciliare definito in prericovero.'},
+ nrs:{t:'NRS-2002',ic:'apple',ey:'Rischio nutrizionale',sub:'a tutti · prericovero',lead:'Nutritional Risk Screening 2002. Da compilare in prericovero, a tutti i pazienti.',max:7,
+  secs:[{h:'1 · Screening iniziale',hs:'un sì → passo 2',qs:[['s1','BMI < 20,5?',YN],['s2','Calo di peso negli ultimi 3 mesi?',YN],['s3','Ha mangiato meno nell’ultima settimana?',YN],['s4','È gravemente malato?',YN]]},
+   {h:'2 · Punteggio finale',show:a=>['s1','s2','s3','s4'].some(k=>a[k]===1),fixed:['Gravità della malattia','protesi elettiva','+1'],qs:[
+    ['nut','Stato nutrizionale',[['Normale',0],['Lieve · calo > 5% in 3 mesi o introito 50–75%',1],['Moderato · calo > 5% in 2 mesi, BMI 18,5–20,5 con condizioni compromesse, o introito 25–60%',2],['Grave · calo > 5% in 1 mese, BMI < 18,5 con condizioni compromesse, o introito 0–25%',3]]],
+    ['age','Età',[['< 70 anni',0],['≥ 70 anni',1]]]]}],
+  score(a){const s1=['s1','s2','s3','s4'];if(s1.some(k=>!(k in a)))return{cls:'',sc:'—',t:`${s1.filter(k=>!(k in a)).length} risposte mancanti`,d:'Completa lo screening iniziale'};
+   if(!s1.some(k=>a[k]===1))return{cls:'s-ok',sc:'0',t:'Screening negativo',d:'Nessun rischio nutrizionale',k:0};
+   if(!('nut' in a)||!('age' in a))return{cls:'',sc:'—',t:'Completa il passo 2',d:'Stato nutrizionale ed età'};
+   const s=a.nut+1+a.age;
+   if(s<3)return{cls:'s-ok',sc:`${s}<small>/7</small>`,t:'Nessun rischio',d:'Vitto secondo il protocollo',k:0};
+   if(s<=5)return{cls:'s-mid',sc:`${s}<small>/7</small>`,t:'A rischio',d:'Valutazione del dietista',k:1};
+   return{cls:'s-bad',sc:`${s}<small>/7</small>`,t:'Rischio elevato',d:'Visita del dietologo',k:2}},
+  interp:[['< 3','Nessun rischio',''],['3 – 5','Dietista','valutazione prima del ricovero'],['> 5','Dietologo','anche con BMI < 18,5']],
+  note:'BMI ≥ 35 → dietista per il calo ponderale. Nei diabetici con NRS-2002 ≥ 3 in reparto Vitto Comune.'},
+ apfel:{t:'Apfel',ic:'droplets',ey:'Rischio di nausea e vomito',sub:'4 domande · in scheda per l’anestesista',lead:'Punteggio di Apfel adattato al percorso. Si calcola in prericovero; la profilassi la fa l’anestesista in sala.',max:4,
+  secs:[{qs:[['a1','Sesso femminile',YN],['a2','Non fumatore',YN],['a3','PONV o cinetosi in passato',YN],['a4','Morfina intratecale prevista',YN]]}],
+  score(a){const ks=['a1','a2','a3','a4'],n=ks.filter(k=>k in a).length,s=ks.reduce((t,k)=>t+(a[k]||0),0);
+   if(n<4)return{cls:'',sc:`${s}<small>/4</small>`,t:`${4-n} risposte mancanti`,d:'Il risultato compare a questionario completo'};
+   if(s===0)return{cls:'s-ok',sc:`${s}<small>/4</small>`,t:'Solo desametasone',d:'Dopo la spinale',k:0};
+   if(s<=2)return{cls:'s-mid',sc:`${s}<small>/4</small>`,t:'+ ondansetron 4–8 mg EV',d:'A fine intervento',k:1};
+   return{cls:'s-bad',sc:`${s}<small>/4</small>`,t:'+ ondansetron + metoclopramide',d:'4–8 mg EV + 10 mg EV',k:2}},
+  interp:[['0','Desametasone','dopo la spinale'],['1 – 2','+ ondansetron 4–8 mg EV','fine intervento'],['3 – 4','+ ondansetron + metoclopramide 10 mg EV','']],
+  note:'Rescue: Apfel 0 → ondansetron 4 mg EV (intervallo ≥ 6 h) · Apfel 1–2 → metoclopramide 10 mg EV (max 30 mg/die) · Apfel 3–4 → alizapride 50 mg EV.'}};
+const CA={rapt:{},nrs:{},apfel:{}};
+const TL={
+ prericovero:[
+  ['Eleggibilità','visita ortopedica',[['clipboard-check','Scheda Allegato F','[[criteri|ELIG]]'],['user-check','Conferma dell’ortopedico','inserimento in lista']]],
+  ['Esami','prelievo',[['test-tube','Emocromo · ferritina, TSAT, PCR',''],['activity','Creatinina, eGFR · HbA1c nei diabetici',''],['file-text','Richiesta trasfusionale','']]],
+  ['Punteggi','in scheda',[['timer','TUG','senza aiuto = eleggibile · > 12 s → supporto'],['house','RAPT','destinazione [[calcola|#rapt]]'],['apple','NRS-2002','a tutti [[calcola|#nrs]]'],['droplets','Apfel','per l’anestesista [[calcola|#apfel]]']]],
+  ['Ottimizzazione','se serve',[['droplet','Anemia e ferro','[[soglie Hb|ANEM]]'],['activity','Glicemia','[[soglie HbA1c|HBA]]'],['apple','Nutrizione','[[NRS-2002 e BMI|NUT]]']]],
+  ['Educazione','paziente e caregiver',[['book-open','Brochure','consegnata e spiegata'],['dumbbell','Preriabilitazione','incontri · 6 esercizi · diario da portare'],['glass-water','Digiuno e maltodestrine','[[schema|DIG]]'],['pill','Terapie croniche','anticoagulanti e antidiabetici: indicazioni scritte']]],
+  ['Rientro a casa','da dire subito',[['house','Domicilio = standard','giorno previsto comunicato'],['users','Caregiver identificato','[[RAPT e supporto|RAPT]]']]]],
+ sala:[
+  ['Ingresso','in sala',[['ban','Benzodiazepine','non in reparto · ansiolisi in sala se serve'],['syringe','Pantoprazolo','40 mg EV','d']]],
+  ['Anestesia','induzione',[['syringe','Spinale','levo/bupivacaina 0,5% 10–15 mg [[se CI|SPIN]]','d'],['wind','Aria forzata','subito dopo la spinale, in presala · ≥ 20–30 min prima dell’incisione'],['syringe','Desametasone','0,1 mg/kg EV · max 10 mg','d'],['activity','Compressione pneumatica','fino alla piena mobilizzazione']]],
+  ['Prima dell’incisione','',[['droplet','Acido tranexamico','1 g EV [[varianti|TXA]]','d'],['target','ACB · PTG e PMG','single-shot [[blocchi|LOCO]]','d']]],
+  ['Intervento','',[['flask-conical','LIA','PTA · PTG/PMG per fascia di peso [[preparazione|LIAP]]','d'],['droplets','Fluidi','cristalloidi bilanciati 1–4 mL/kg/h · 500–1.000 mL in spinale di routine'],['thermometer','Normotermia','≥ 36 °C · paziente sempre coperto']]],
+  ['Chiusura','',[['droplet','Acido tranexamico','2 g IA a capsula chiusa, con ago','d'],['syringe','Paracetamolo','1 g EV a fine intervento','d'],['droplets','PONV','secondo Apfel [[schema|PONV]]','d'],['bandage','Medicazione','occlusiva o PICO [[gestione|MED]]'],['droplet-off','Drenaggio','non di routine · se presente chiuso 2 h dopo TXA']]],
+  ['Uscita · recovery','',[['thermometer','Temperatura ≥ 36 °C',''],['catheter','Catetere','solo se > 2 h · rimuoverlo in sala o recovery'],['clipboard-pen','Verbale','carico · precauzioni d’anca solo se indicate'],['person-standing','In reparto','in piedi entro 4–6 h']]]]};
+function tlHTML(id){return `<div class="tlx">${TL[id].map(([t,tag,its],i)=>`<div class="st"><div class="nd">${i+1}</div><div class="bd"><div class="hd"><b>${t}</b>${tag?`<span>${tag}</span>`:''}</div><div class="its">${its.map(([ic,n,d,k])=>`<div class="it ${k||''}"><span class="ii">${I[ic]}</span><span class="tt"><b>${n}</b>${d?`<em>${d}</em>`:''}</span></div>`).join('')}</div></div></div>`).join('')}</div>`}
+const GA={ph:['Sala','0','1','2','3','4+','Casa'],rows:[
+ ['Paracetamolo',[[0,1,'EV × 4'],[2,5,'× 3 per os'],[6,6,'× 3']]],
+ ['Etoricoxib',[[1,3,'90 mg'],[4,6,'60 mg']]],
+ ['Pantoprazolo',[[0,0,'40'],[2,2,'40'],[3,6,'20 mg · finché etoricoxib']]],
+ ['Desametasone',[[0,0,'1ª'],[2,2,'2ª']]],
+ ['Tranexamico',[[0,0,'EV·IA','n']]],
+ ['Enoxaparina',[[2,6,'4.000 UI alle 8 · 14 o 35 gg']]],
+ ['Depalgos',[[1,6,'al bisogno','p']]]]};
+function ganttHTML(c){return `<div class="gant ${c?'c':''}"><div class="gr gh"><span></span>${GA.ph.map((p,i)=>`<span class="${i===6?'home':''}">${p}</span>`).join('')}</div>${GA.rows.map(([n,bars])=>`<div class="gr"><b>${n}</b>${bars.map(([a,z,t,k])=>`<i class="${k||''} ${a===6||z===6&&a===6?'h':''}" style="grid-column:${a+2}/${z+3}">${t}</i>`).join('')}</div>`).join('')}</div>`}
+function terapia(){const P=[['sala','Sala','syringe','ob'],['pod0','POD 0','person-standing','tx'],['pod1','POD 1','footprints','tx'],['pod2','POD 2','stairs','tx'],['pod35','POD 3–5','calendar-check','tx'],['dimissione','Casa','house','tx']];
+ return `<div class="twrap"><div class="phl"><span class="phs"><i></i>Allegato H</span></div><h1>Terapia</h1>
+ <div class="tgw">${ganttHTML(false)}</div>
+ <div class="txc" style="margin-top:8px">[[Varianti e regole|TXV]]</div>
+ <div class="sh" style="margin-top:16px">Schema orario della giornata</div>
+ <div class="tdays">${P.map(([id,t,ic,st])=>`<a href="#t-${id}" data-stab="${st}" class="${id==='sala'?'pre':id==='pod35'||id==='dimissione'?'dis':''}"><span>${I[ic]}</span><b>${t}</b></a>`).join('')}</div></div>`}
+function home(){
+ const tiles=STAGES.map((s,i)=>`<a class="tile ${s[3]}" href="#t-${s[0]}" style="--n:${i}"><span class="ti">${I[s[2]]}</span><b>${s[1]}</b><small>${s[5]}</small></a>`).join('');
+ return `<div class="hwrap"><div class="hhead"><span class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M9 30c0-6 5-8 11-8s11-2 11-8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5.4"/><circle cx="9" cy="30" r="3.6" fill="#7FD8D4"/><circle cx="20" cy="22" r="3.6" fill="#fff"/><circle cx="31" cy="12" r="3.6" fill="#A9B9E3"/></svg></span><div><div class="eyebrow">S.C. Ortopedia · Verduno</div><h1>Percorso ERAS</h1></div></div><div class="hbar"><i class="pre"></i><i class="rec"></i><i class="dis"></i></div>
+ <div class="hgrid"><section><div class="sh">Tappe<small>tocca la giornata del paziente</small></div><div class="tiles stag">${tiles}</div></section>
+ <section><div class="sh">Terapia<a href="#terapia" class="sa">Apri ${I['chevron-right']}</a></div><a class="gcard" href="#terapia">${ganttHTML(true)}</a>
+  <div class="sh" style="margin-top:18px">Strumenti</div><div class="tch">${Object.entries(CALCS).map(([id,c])=>`<a href="#${id}">${I[c.ic]}<span>${c.t}</span></a>`).join('')}</div></section></div></div>`}
+
+const LIAD={pta:{l:'PTA',s:'1 siringa da 60 mL',r:[['50–59 kg','15 mL','1 fiala e ½','44 mL'],['60–69 kg','18 mL','1 fiala + 8 mL','41 mL'],['70–99 kg','20 mL','2 fiale','39 mL'],['≥ 100 kg','25 mL','2 fiale e ½','34 mL']],
+  f:[['Siringa 60 mL','periarticolare',''],['TXA 2 g IA','capsula chiusa, con ago','']]},
+ ptg:{l:'PTG · PMG',s:'2 siringhe da 60 mL',r:[['50–59 kg','10 mL','1 fiala','109 mL'],['60–69 kg','14 mL','1 fiala + 4 mL','105 mL'],['70–99 kg','15 mL','1 fiala e ½','104 mL'],['≥ 100 kg','20 mL','2 fiale','99 mL']],
+  f:[['Siringa 1','tempo profondo',''],['Siringa 2','prima della chiusura',''],['TXA 2 g IA','capsula chiusa, con ago',''],['Drenaggio','chiuso 2 h','']]}};
+let liaK='ptg';
+function liaBody(){const L=LIAD[liaK];
+ return `<table class="ltab"><thead><tr><th>Peso</th><th>Ropivacaina 1%</th><th>Ketorolac</th><th>Fisiologica</th></tr></thead><tbody>${L.r.map(([w,r,f,n])=>`<tr><th>${w}</th><td><b>${r}</b><small>${f}</small></td><td>1 mL</td><td>${n}</td></tr>`).join('')}</tbody></table>
+ <div class="lsub">Quando iniettare</div><div class="lflow">${L.f.map(([a,b,k],i)=>`${i?`<span class="ar">${I['arrow-right']}</span>`:''}<div class="${k}"><b>${a}</b><span>${b}</span></div>`).join('')}</div>`}
+function liaHTML(){return `<div class="liac"><div class="ptabs lt" style="--n:2">${['pta','ptg'].map((k,i)=>`<button data-k="${k}" class="${k===liaK?'on':''}">${LIAD[k].l}<small>${LIAD[k].s}</small></button>`).join('')}<i class="ind" style="width:calc((100% - 8px)/2);transform:translateX(${liaK==='ptg'?100:0}%)"></i></div>
+ <div id="liab">${liaBody()}</div>
+ <ul class="lnote"><li>Fascia di peso e ketorolac: li indica l’anestesista alla check-list</li><li>Ketorolac escluso (eGFR &lt; 30, GI, scompenso) → +1 mL di fisiologica</li><li>&lt; 50 kg: decide l’anestesista · ropivacaina totale con ACB ≤ 3 mg/kg</li><li>Allegato A</li></ul></div>`}
+function bindLia(){const w=document.querySelector('.liac');if(!w)return;w.querySelectorAll('.ptabs.lt button').forEach(b=>b.onclick=()=>{liaK=b.dataset.k;w.querySelectorAll('.ptabs.lt button').forEach(x=>x.classList.toggle('on',x===b));w.querySelector('.ptabs.lt .ind').style.transform=`translateX(${liaK==='ptg'?100:0}%)`;const bd=$('#liab');bd.innerHTML=liaBody();bd.animate([{opacity:0},{opacity:1}],{duration:220})})}
+
+function altro(){
+ const row=(ic,t,sub,href,cls,tag)=>`<a class="row" ${href?`href="${href}"`:''} ${href&&!href.startsWith('#')?'target="_blank" rel="noopener"':''}><span class="ico ${cls||'a'}">${I[ic]}</span><span class="t"><b>${t}</b><span>${sub}</span></span>${tag?`<span class="tdo">${tag}</span>`:`<span class="chev">${I['chevron-right']}</span>`}</a>`;
+ return `<div class="phl"><span class="phs dis"><i></i>Percorso ERAS</span></div><h1>Altro</h1><p class="lead">Documenti e informazioni sul percorso.</p>
+ <div class="altg"><div>
+  <div class="sh">Documenti</div><div class="group">
+   ${row('file-text','Protocollo ERAS','PDF ufficiale · PTA · PTG · PMG','Protocollo_ERAS.pdf')}
+   ${row('book-open','Brochure per il paziente','da mostrare o inviare al paziente','brochure.html')}
+   ${row('files','Allegati','schede, moduli e tabelle del protocollo','','','da inserire')}</div>
+ </div><div>
+  <div class="sh">Reparto</div><div class="group">
+   ${row('phone','Recapiti','telefono del reparto e orari','','','da inserire')}
+   ${row('users','Gruppo di lavoro','autori e revisori del protocollo','','','da inserire')}</div>
+  <div class="sh">Usare il sito</div><div class="group">
+   <button class="row" type="button" id="instb"><span class="ico">${I['smartphone']}</span><span class="t"><b>Aggiungi alla schermata Home</b><span>si apre come un’app, a schermo intero</span></span><span class="chev">${I['chevron-right']}</span></button></div>
+  <div class="docinfo"><b>Versione per validazione · dicembre 2026</b><span>S.C. Ortopedia e Traumatologia · Ospedale Michele e Pietro Ferrero, Verduno · ASL CN2</span><span>Sintesi del protocollo: in caso di dubbio vale il testo del protocollo. Il sito non raccoglie né salva dati dei pazienti.</span></div>
+ </div></div>`}
+function bindAltro(){const b=$('#instb');if(b)b.onclick=()=>{$('#poph').textContent='Aggiungi alla schermata Home';$('#popc').innerHTML=`<div class="pt"><div><b>iPhone</b><em>apri il sito in Safari → tasto Condividi (quadrato con freccia) → «Aggiungi alla schermata Home» → Aggiungi</em></div><div><b>Android</b><em>apri il sito in Chrome → menu ⋮ → «Aggiungi a schermata Home» o «Installa app»</em></div></div><ul class="pl s"><li>Dalla schermata Home si apre a schermo intero, senza barre del browser</li><li>Gli aggiornamenti del sito arrivano da soli</li></ul>`;pop.classList.add('on')}}
+function strumenti(){return `<div class="phl"><span class="phs pre"><i></i>Calcolatori</span></div><h1>Strumenti</h1><p class="lead">I punteggi del prericovero. Nessun dato viene salvato.</p>
+ <div class="group stag" style="margin-top:20px">${Object.entries(CALCS).map(([id,c],i)=>`<a class="row" href="#${id}" style="--n:${i}"><span class="ico a">${I[c.ic]}</span><span class="t"><b>${c.t}</b><span>${c.ey} · ${c.sub}</span></span><span class="chev">${I['chevron-right']}</span></a>`).join('')}</div>`}
+function calcView(id){const C=CALCS[id],a=CA[id],r=C.score(a);
+ const q=([k,t,o])=>`<div class="q"><h4>${t}</h4><div class="opts ${o.length<=3&&innerWidth>=1000?'h':''} ${o===YN?'yn':''}">${o.map(([l,p])=>`<button class="opt ${a[k]===p?'on':''}" data-k="${k}" data-p="${p}"><span>${l}</span><i>${o===YN?'':p}</i></button>`).join('')}</div></div>`;
+ const secs=C.secs.map((s,i)=>`<div class="csec ${s.show&&!s.show(a)?'hid':''}" data-s="${i}">${s.h?`<div class="sh">${s.h}${s.hs?`<small>${s.hs}</small>`:''}</div>`:''}${s.fixed?`<div class="q fx"><h4>${s.fixed[0]}<small>${s.fixed[1]}</small></h4><b>${s.fixed[2]}</b></div>`:''}${s.qs.map(q).join('')}</div>`).join('');
+ return `<a class="back" href="#strumenti">${I['chevron-left']}Strumenti</a><div class="phl"><span class="phs pre"><i></i>${C.ey}</span></div><h1>${C.t}</h1><p class="lead">${C.lead}</p>
+ <div class="calc-grid"><div class="stag">${secs}</div>
+ <div><div class="res ${r.cls}" id="res"><div class="in"><div class="sc">${r.sc}</div><div class="rtx"><b>${r.t}</b><span>${r.d}</span></div><button class="rs" id="rs">Azzera</button></div></div>
+  <div class="interp"><div class="sh">Interpretazione</div><div class="group">${C.interp.map(([v,b,c],k)=>`<div class="row noicon ${r.k===k?'hit':''}"><span></span><span class="t"><b>${b}</b>${c?`<span>${c}</span>`:''}</span><span class="val">${v}</span></div>`).join('')}</div>
+  <p class="note">${C.note}<br>Strumento di supporto: la decisione resta clinica. Nessun dato viene salvato.</p></div></div></div>`}
+function bindCalc(id){const C=CALCS[id],a=CA[id];
+ const upd=()=>{const r=C.score(a),el=$('#res');el.className='res '+r.cls;el.querySelector('.sc').innerHTML=r.sc;el.querySelector('.rtx b').textContent=r.t;el.querySelector('.rtx span').textContent=r.d;const inn=el.querySelector('.in');inn.classList.remove('pop');void inn.offsetWidth;inn.classList.add('pop');
+  document.querySelectorAll('.interp .row').forEach((x,k)=>x.classList.toggle('hit',r.k===k));
+  C.secs.forEach((s,i)=>{if(s.show){const el=document.querySelector(`.csec[data-s="${i}"]`);const on=s.show(a);if(on&&el.classList.contains('hid')){el.classList.remove('hid');el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})}else if(!on)el.classList.add('hid')}})};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k,p=+b.dataset.p;a[k]=p;b.parentElement.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));upd()});
+ $('#rs').onclick=()=>{for(const k in a)delete a[k];document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));upd()}}
+
+function stage(id){return `${stHead(id)}<div class="placeholder">Contenuto della tappa in preparazione.<br>Le tappe del reparto (POD 0 → Dimissione) sono già complete.</div>`}
+const sheet=document.createElement('div');sheet.className='sheet';sheet.innerHTML='<div class="bg"></div><div class="pn"><div class="grab"></div><h3>Vai alla tappa</h3><div id="shl"></div></div>';document.body.appendChild(sheet);
+sheet.querySelector('.bg').onclick=()=>sheet.classList.remove('on');
+function openSheet(cur){const g=(k,t)=>`<div class="sh">${t}</div><div class="group">${STAGES.filter(s=>s[3]===k).map(s=>`<a class="row ${s[0]===cur?'cur':''}" href="#t-${s[0]}"><span class="ico ${CLS[s[3]]}">${I[s[2]]}</span><span class="t"><b>${s[1]}</b><span>${s[5]}</span></span><span class="chev">${s[0]===cur?I.check:I['chevron-right']}</span></a>`).join('')}</div>`;
+ $('#shl').innerHTML=g('pre','Prima dell’intervento')+g('rec','Recupero')+g('dis','Dimissione');sheet.classList.add('on')}
+let curStage=null;
+function bindHead(){const id=curStage;$('#stpick').onclick=()=>openSheet(id);
+ const sb=$('#segbar'),as=[...sb.querySelectorAll('a')],lb=sb.querySelector('.seglbl'),N=as.length;let drag=false,hot=-1,touchUp=0;
+ const idxAt=x=>{const r=sb.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.floor((x-r.left)/(r.width/N))))};
+ function mag(x){const r=sb.getBoundingClientRect(),w=r.width/N;sb.classList.add('mag');const g=[];
+  as.forEach((a,k)=>{const f=Math.max(0,1-Math.abs(x-(r.left+(k+.5)*w))/(w*1.9));g.push(1+1.15*f);a.style.flexGrow=g[k];a.firstChild.style.height=(a.firstChild.classList.contains('on')?8:5)+9*f+'px'});
+  const k=idxAt(x),tot=g.reduce((p,c)=>p+c,0);let c=0;for(let j=0;j<k;j++)c+=g[j];c+=g[k]/2;
+  if(k!==hot){as.forEach((a,j)=>a.classList.toggle('hot',j===k));hot=k;lb.textContent=STAGES[k][1];if(drag&&navigator.vibrate)navigator.vibrate(4)}
+  lb.style.left=Math.min(Math.max(c/tot*r.width,lb.offsetWidth/2),r.width-lb.offsetWidth/2)+'px'}
+ function reset(){sb.classList.remove('mag');hot=-1;as.forEach(a=>{a.style.flexGrow='';a.firstChild.style.height='';a.classList.remove('hot')})}
+ sb.onpointermove=e=>{if(e.pointerType==='mouse'||drag)mag(e.clientX)};
+ sb.onpointerleave=()=>{if(!drag)reset()};
+ sb.onpointerdown=e=>{if(e.pointerType==='mouse')return;drag=true;sb.setPointerCapture(e.pointerId);mag(e.clientX);e.preventDefault()};
+ sb.onpointerup=e=>{if(!drag)return;drag=false;touchUp=Date.now();const k=idxAt(e.clientX);reset();if(STAGES[k][0]!==id)location.hash='t-'+STAGES[k][0]};
+ sb.onpointercancel=()=>{drag=false;reset()};
+ sb.addEventListener('click',e=>{if(Date.now()-touchUp<600)e.preventDefault()},true);}
+let tx0=null,ty0=null;
+addEventListener('touchstart',e=>{if(!curStage||sheet.classList.contains('on')||e.target.closest('#segbar'))return;tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;tx0=null;
+ if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const i=STAGES.findIndex(s=>s[0]===curStage)+(dx<0?1:-1);if(STAGES[i]){lastDir=dx<0?1:-1;location.hash='t-'+STAGES[i][0]}}},{passive:true});
+addEventListener('keydown',e=>{if(!curStage)return;if(e.key==='Escape'){sheet.classList.remove('on');pop.classList.remove('on')}if(e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=STAGES.findIndex(s=>s[0]===curStage)+(e.key==='ArrowRight'?1:-1);if(STAGES[i]){lastDir=e.key==='ArrowRight'?1:-1;location.hash='t-'+STAGES[i][0]}}});
+let lastDir=0,prevStage=null;
+// ---------- router ----------
+function route(){document.body.classList.remove('home-v');sheet.classList.remove('on');pop&&pop.classList.remove('on');const h=(location.hash||'#percorso').slice(1);let html,tab='percorso',bind=()=>{};curStage=null;
+ if(h.startsWith('t-')||h==='pod1'){const id=h==='pod1'?'pod1':h.slice(2);if(STAGES.some(s=>s[0]===id)){curStage=id;
+   const pi=STAGES.findIndex(s=>s[0]===prevStage),ni=STAGES.findIndex(s=>s[0]===id);const dir=prevStage&&pi!==ni?(ni>pi?1:-1):0;prevStage=id;
+   html=SD[id]?stageView(id):stage(id);bind=SD[id]?()=>bindStage(id):bindHead;
+   $('#main').innerHTML=`<section class="view on" style="${dir?`animation:sin .38s var(--ease) both;--dx:${dir*28}px`:''}">${html}</section>`;bind();placeLk();
+   document.querySelectorAll('#tnav a,#snav a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));if(!dir)window.scrollTo(0,0);else window.scrollTo({top:0,behavior:'smooth'});return}}
+ prevStage=null;
+ if(CALCS[h]){html=calcView(h);tab='strumenti';bind=()=>bindCalc(h)}else if(h==='strumenti'){html=strumenti();tab='strumenti'}else if(h==='terapia'){html=fmt(terapia());tab='terapia';document.body.classList.add('home-v')}else if(h==='altro'){html=altro();tab='altro';bind=bindAltro}else{html=fmt(home());tab='percorso';document.body.classList.add('home-v')}
+ $('#main').innerHTML=`<section class="view on">${html}</section>`;bind();placeLk();
+ document.querySelectorAll('#tnav a,#snav a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.defaultPrevented){e.preventDefault();if(a.dataset.stab)stab=a.dataset.stab;const h=a.getAttribute('href');if(h&&h!=='#'&&h!=='#t-')location.hash=h}});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
